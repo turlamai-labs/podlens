@@ -31,7 +31,11 @@
          "version.rkt")
 
 (provide resolve-feed
-         resolve-episode)
+         resolve-episode
+         commands
+         stdout-json?
+         cli-config
+         config!)
 
 ;; the version mirrors the root VERSION file (see racket/version.rkt)
 (define cli-version app-version)
@@ -231,6 +235,59 @@
                          (emit-ok (hasheq 'segments n))
                          (displayln (tr (lang) 'transcribed n)))
                      0))]))
+
+;; agent entry for audio the library does not know: speech-to-text over one
+;; file, nothing written to the library. JSON only; with --output the
+;; transcript goes to the file and stdout gets a receipt.
+(define (cmd-transcribe-file args)
+  (define-values (positional output)
+    (let loop ([rest args] [pos '()] [out #f])
+      (cond
+        [(null? rest) (values (reverse pos) out)]
+        [(equal? (car rest) "--output")
+         (if (null? (cdr rest))
+             (values (reverse pos) 'missing)
+             (loop (cddr rest) pos (cadr rest)))]
+        [else (loop (cdr rest) (cons (car rest) pos) out)])))
+  (cond
+    [(eq? output 'missing) (usage! "--output needs a file path")]
+    [(not (= 1 (length positional))) (usage! "usage: transcribe-file <audio> [--output <json>]")]
+    [else
+     (define audio (car positional))
+     (cond
+       [(not (file-exists? audio)) (fail! 1 (format "audio file not found: ~a" audio))]
+       [else
+        (with-handlers ([exn:fail? (lambda (e) (fail! 1 (exn-message e)))])
+          (define result
+            (transcribe-audio (cfg-snapshot (config!)) audio
+                              #:on-chunk-done
+                              (lambda (i n)
+                                ((progress->stderr "transcribe") (quotient (* 100 (add1 i)) n) "transcribing"))))
+          (define language (hash-ref result 'language))
+          (define segments (hash-ref result 'segments))
+          (if output
+              (begin
+                (with-output-to-file output
+                  (lambda ()
+                    (write-json (hasheq 'ok #t
+                                        'command "transcribe-file"
+                                        'audio audio
+                                        'language language
+                                        'segments segments))
+                    (newline))
+                  #:exists 'replace)
+                (emit-ok (hasheq 'command "transcribe-file"
+                                 'path output
+                                 'language language
+                                 'segments (length segments))))
+              (begin
+                (write-json (hasheq 'ok #t
+                                    'command "transcribe-file"
+                                    'audio audio
+                                    'language language
+                                    'segments segments))
+                (newline)
+                0)))])]))
 
 (define (cmd-translate args)
   (cond
@@ -777,6 +834,8 @@
                  "  pipeline <episode-id>      download+transcribe+translate+summarize\n"
                  "  estimate <episode-id>      what a pipeline run would cost\n"
                  "  transcribe <episode-id>    speech-to-text via the ASR API\n"
+    "  transcribe-file <audio>    speech-to-text over one file (library untouched; JSON)\n"
+    "                              [--output <json>]\n"
                  "  translate <episode-id>     translate the transcript\n"
                  "  summarize <episode-id>     TL;DR + key points + quotes\n"
                  "  show <episode-id>          print transcript and summary\n"
@@ -827,6 +886,8 @@
           cmd-estimate
           'transcribe
           cmd-transcribe
+          'transcribe-file
+          cmd-transcribe-file
           'translate
           cmd-translate
           'summarize

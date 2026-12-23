@@ -3,6 +3,19 @@
 All notable changes to PodLens are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning is SemVer.
 
+## Unreleased
+
+### Added
+
+- Agent entry points next to the window (#102): the operation table in
+  `racket/operations.rkt` (rendered to `docs/AGENT-OPERATIONS.md`, CI
+  rejects drift); CLI `transcribe-file <audio> [--output <json>]` for
+  audio the library does not know; stdio MCP server `racket racket/mcp.rkt`
+  (initialize, tools/list, tools/call, progress notifications, exit 0 on
+  EOF). Contract tests in `tests/agent-entry-test.rkt` use a fixed audio
+  fixture and a local fake ASR server and assert the API key never reaches
+  any output.
+
 ## 0.1.0 - 2026-11-20
 
 Version line restarted at 0.1.0 with the glaze carrier rewrite (#63), per
