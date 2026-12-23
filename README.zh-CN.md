@@ -148,6 +148,10 @@ racket verify.rkt       # 本平台真窗验收旅程
 raco glaze build --entry main.rkt --version "$(cat VERSION)"   # dist/ 出包装树
 ```
 
+## 给脚本和 agent 用
+
+窗口里能做的事，都能不经界面、用同一份 Racket 核心完成。`racket racket/cli.rkt --json <command> …` 只输出一个 JSON 对象（`ok` 在前；退出码 0 成功、1 失败、2 用法错误），和桌面应用共用 `~/.podlens` 数据目录，两者可以同时运行。`transcribe-file <audio>` 对任意音频文件做转写，不碰资料库。`racket racket/mcp.rkt` 是 stdio MCP 服务（JSON-RPC 2.0），提供只读工具加 `podlens_transcribe_file`，长任务会发进度通知，stdin 关闭即退出。模型密钥来自同一份设置，输出里一律打码。完整操作表见 [docs/AGENT-OPERATIONS.md](docs/AGENT-OPERATIONS.md)。
+
 ## 诚实缺口
 
 - **无波形、无缝衔接或 Up Next 队列**——seek、±15/30 秒跳转、1.0–3.0× 倍速、睡眠定时器、章节跳转和连续播放已有；可拖拽排序的队列没有

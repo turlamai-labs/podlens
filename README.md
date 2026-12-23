@@ -154,6 +154,19 @@ racket verify.rkt       # real-window acceptance journeys on this platform
 raco glaze build --entry main.rkt --version "$(cat VERSION)"   # packaged tree in dist/
 ```
 
+## For scripts and agents
+
+Everything the window does is also reachable without it, through the same
+Racket core. `racket racket/cli.rkt --json <command> …` answers one JSON
+object (`ok` first; exit 0 ok / 1 failed / 2 usage error) and shares the
+`~/.podlens` library with the desktop app, so both can run side by side.
+`transcribe-file <audio>` transcribes any audio file without touching the
+library. `racket racket/mcp.rkt` is a stdio MCP server (JSON-RPC 2.0) with
+the read-only tools plus `podlens_transcribe_file`, progress notifications
+for long runs and a clean exit on stdin EOF. Your API key comes from the
+same settings and is always masked. The full table is in
+[docs/AGENT-OPERATIONS.md](docs/AGENT-OPERATIONS.md).
+
 ## Honest gaps
 
 - **No waveform, gapless playback or Up Next queue** — seek, ±15/30 s skip, 1.0–3.0× speed, sleep timer, chapter jumps and continuous playback are there; a drag-reorderable queue is not

@@ -65,10 +65,14 @@ jobs:
           raco pkg install --auto --no-docs 'https://github.com/turlamai/keyring-wincred.git#v0.1.1'
         shell: bash
       - name: Compile backend
-        run: raco make racket/core/*.rkt racket/update.rkt racket/backend.rkt racket/cli.rkt
+        run: raco make racket/core/*.rkt racket/update.rkt racket/backend.rkt racket/cli.rkt racket/mcp.rkt racket/operations.rkt
         shell: bash
       - name: Run tests
         run: raco test tests/
+        shell: bash
+      - name: Agent operations doc is up to date
+        # Windows Racket writes CRLF to a pipe; compare content, not endings.
+        run: racket racket/operations.rkt | diff -u --strip-trailing-cr docs/AGENT-OPERATIONS.md -
         shell: bash
       # network-dependent: a dead feed must not block the pipeline, but a
       # failure is surfaced so the catalog gets pruned before the release

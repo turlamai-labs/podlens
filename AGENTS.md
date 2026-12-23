@@ -64,6 +64,12 @@ raco glaze build --installer
 # CLI 冒烟（隔离数据目录）
 PODLENS_DATA_DIR=$(mktemp -d) racket racket/cli.rkt doctor
 
+# MCP 冒烟（stdio JSON-RPC；EOF 即退出）
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | racket racket/mcp.rkt
+
+# agent 操作表 → docs/AGENT-OPERATIONS.md（CI 检查漂移）
+racket racket/operations.rkt > docs/AGENT-OPERATIONS.md
+
 # 更新签名密钥（仅首次；私钥永不入库）
 scripts/update-keys.sh
 ```
@@ -73,6 +79,13 @@ scripts/update-keys.sh
 指定 verify 为验收 owner）；不得删除 journey、放宽断言、以 CLI 代替真窗操作或
 复用旧证据来让结果变绿。required suite 未执行、超时、失败或没有生成本次运行的
 新证据时，功能不能称为完成。
+
+## Agent 入口（CLI 与 MCP）
+
+- 不经界面的入口有两个，共用同一份 Racket 核心：一次性命令行 `racket racket/cli.rkt --json <command> …`（stdout 一个 JSON 对象，`ok` 在前；退出码 0 成功、1 失败、2 用法错误）和 stdio MCP 服务 `racket racket/mcp.rkt`（newline 分隔的 JSON-RPC 2.0；`initialize`、`tools/list`、`tools/call`、`ping`；长任务发 `notifications/progress`；stdin 关闭即退出 0）。
+- 操作表真源是 `racket/operations.rkt`，`docs/AGENT-OPERATIONS.md` 由它渲染，CI 检查漂移；新增/改名用例先改表，再改 CLI/MCP。契约测试在 `tests/agent-entry-test.rkt`（固定音频夹具 + 本地假 ASR 服务，输出确定）。
+- `transcribe-file <audio>` 是唯一不写库的流水线用例（给库外的音频做转写）；其余写库用例（订阅、下载、转写、翻译、总结）目前只开给 CLI，MCP 侧只开只读工具 + 转写文件 + 操作表，因为桌面实例与 CLI 之间还没有跨进程互斥锁。
+- BYOK 密钥来自同一份设置，`config` 输出一律打码；任何工具结果、错误信息都不得包含密钥，测试有断言。
 
 ## 契约（改任何行为前必读）
 
