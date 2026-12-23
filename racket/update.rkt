@@ -39,8 +39,12 @@
          update-key-id
          update-public-key-b64
          default-update-base-url
+         github-update-base-url
          current-update-base-url
          releases-page
+         github-release-base
+         edge-release-base
+         artifact-url-on
          update-configured?
          platform-symbol
          architecture-symbol
@@ -80,7 +84,16 @@
 ;; pins artifact URLs to the concrete tag; the manifest itself is always
 ;; fetched from the moving "latest" location. Tests parameterize this at
 ;; an unreachable local URL instead of touching the network.
+;;
+;; dl.jrtx.site is a Cloudflare worker in front of the GitHub release: the
+;; same signed manifest and the same artifacts, served from a node that is
+;; reachable from mainland China. The edge is tried first and GitHub remains
+;; the fallback; nothing about trust changes, because the manifest signature
+;; and the artifact SHA-256 are verified whichever host delivered the bytes.
 (define default-update-base-url
+  "https://dl.jrtx.site/turlamai/podlens/releases/latest/download")
+
+(define github-update-base-url
   "https://github.com/turlamai/podlens/releases/latest/download")
 
 (define current-update-base-url (make-parameter #f))
@@ -88,6 +101,30 @@
 ;; Human-facing releases page; the open-releases RPC sends hosts here.
 (define releases-page
   "https://github.com/turlamai/podlens/releases/latest")
+
+;; The artifact URL named by the signed manifest, served by BASE (the edge
+;; or GitHub release base) when it is a release asset of this repository.
+;; Any other URL is kept as it is, so the feed is never rewritten for a
+;; host it does not name.
+(define github-release-base "https://github.com/turlamai/podlens/releases")
+(define edge-release-base "https://dl.jrtx.site/turlamai/podlens/releases")
+
+(define (artifact-url-on base url)
+  (define prefix (string-append github-release-base "/download/"))
+  (if (and base
+           (string? url)
+           (string-prefix? url prefix))
+      (string-append base "/download/" (substring url (string-length prefix)))
+      url))
+
+;; The same candidate with its artifact fetched from the host that served
+;; the manifest. Size and SHA-256 still come from the signed manifest.
+(define (candidate-on-base candidate base)
+  (define artifact (update-candidate-artifact candidate))
+  (update-candidate
+   (update-candidate-manifest candidate)
+   (struct-copy update-artifact artifact
+                [url (artifact-url-on base (update-artifact-url artifact))])))
 
 (define maximum-download-bytes (* 800 1024 1024))
 
@@ -159,6 +196,22 @@
    (string-trim (or (current-update-base-url) default-update-base-url)
                 "/" #:right? #t)
    "/update-manifest.json"))
+
+;; Fetch and verify the signed manifest: the edge first, GitHub when the edge
+;; cannot be reached or answers something that does not verify. With the
+;; test seam set there is one attempt. Answers the manifest and the release
+;; base it came from (#f when the seam was set).
+(define (fetch-verified-manifest)
+  (define (fetch url)
+    (fetch-update-manifest url (embedded-public-key) #:key-id update-key-id))
+  (if (current-update-base-url)
+      (cons (fetch (manifest-url)) #f)
+      (with-handlers
+          ([exn:fail?
+            (lambda (_)
+              (cons (fetch (string-append github-update-base-url "/update-manifest.json"))
+                    github-release-base))])
+        (cons (fetch (manifest-url)) edge-release-base))))
 
 ;; ---------- shared update state (UI-visible) ----------
 
@@ -296,10 +349,8 @@
           (state-set! 'phase "error")
           (state-set! 'message (exn-message e))
           (hasheq 'status "error" 'message (exn-message e)))])
-    (define manifest
-      (fetch-update-manifest (manifest-url)
-                             (embedded-public-key)
-                             #:key-id update-key-id))
+    (define fetched (fetch-verified-manifest))
+    (define manifest (car fetched))
     (define config
       (updater-config app-identifier
                       app-version
@@ -310,7 +361,9 @@
                       update-key-id
                       (rollout-bucket)
                       maximum-download-bytes))
-    (define candidate (select-update config manifest))
+    ;; The artifact is fetched from the host that served the manifest.
+    (define selected (select-update config manifest))
+    (define candidate (and selected (candidate-on-base selected (cdr fetched))))
     (cond
       [candidate
        (set-box! candidate-box candidate)

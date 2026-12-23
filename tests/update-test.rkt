@@ -60,11 +60,28 @@
 (test-case "canonical update endpoints and fail-closed release contract"
   (define canonical "https://github.com/turlamai/podlens")
   (check-equal? default-update-base-url
+                "https://dl.jrtx.site/turlamai/podlens/releases/latest/download")
+  (check-equal? github-update-base-url
                 (string-append canonical "/releases/latest/download"))
   (check-equal? releases-page
                 (string-append canonical "/releases/latest"))
   (check-equal? (manifest-url)
-                (string-append canonical "/releases/latest/download/update-manifest.json"))
+                "https://dl.jrtx.site/turlamai/podlens/releases/latest/download/update-manifest.json")
+  (check-equal? (parameterize ([current-update-base-url "https://feed.test/podlens/"])
+                 (manifest-url))
+                "https://feed.test/podlens/update-manifest.json")
+  ;; The manifest is read from the edge and the artifact from the same host;
+  ;; the signed size and SHA-256 are untouched by the rewrite.
+  (check-equal? (artifact-url-on
+                 edge-release-base
+                 "https://github.com/turlamai/podlens/releases/download/v9.9.9/podlens-9.9.9-windows-x64.zip")
+                "https://dl.jrtx.site/turlamai/podlens/releases/download/v9.9.9/podlens-9.9.9-windows-x64.zip")
+  (check-equal? (artifact-url-on
+                 github-release-base
+                 "https://github.com/turlamai/podlens/releases/download/v9.9.9/podlens-9.9.9-windows-x64.zip")
+                "https://github.com/turlamai/podlens/releases/download/v9.9.9/podlens-9.9.9-windows-x64.zip")
+  (check-equal? (artifact-url-on edge-release-base "https://example.com/other.zip")
+                "https://example.com/other.zip")
   (define workflow
     (file->string (build-path repository-root ".github" "workflows" "release.yml")))
   (define signer
