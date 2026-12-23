@@ -71,7 +71,8 @@ jobs:
         run: raco test tests/
         shell: bash
       - name: Agent operations doc is up to date
-        run: racket racket/operations.rkt | diff -u docs/AGENT-OPERATIONS.md -
+        # Windows Racket writes CRLF to a pipe; compare content, not endings.
+        run: racket racket/operations.rkt | diff -u --strip-trailing-cr docs/AGENT-OPERATIONS.md -
         shell: bash
       # network-dependent: a dead feed must not block the pipeline, but a
       # failure is surfaced so the catalog gets pruned before the release
