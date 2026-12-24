@@ -58,15 +58,15 @@
 (define-runtime-path repository-root "..")
 
 (test-case "canonical update endpoints and fail-closed release contract"
-  (define canonical "https://github.com/turlamai/podlens")
+  (define canonical "https://github.com/turlamai-labs/podlens")
   (check-equal? default-update-base-url
-                "https://dl.jrtx.site/turlamai/podlens/releases/latest/download")
+                "https://dl.jrtx.site/turlamai-labs/podlens/releases/latest/download")
   (check-equal? github-update-base-url
                 (string-append canonical "/releases/latest/download"))
   (check-equal? releases-page
                 (string-append canonical "/releases/latest"))
   (check-equal? (manifest-url)
-                "https://dl.jrtx.site/turlamai/podlens/releases/latest/download/update-manifest.json")
+                "https://dl.jrtx.site/turlamai-labs/podlens/releases/latest/download/update-manifest.json")
   (check-equal? (parameterize ([current-update-base-url "https://feed.test/podlens/"])
                  (manifest-url))
                 "https://feed.test/podlens/update-manifest.json")
@@ -74,12 +74,12 @@
   ;; the signed size and SHA-256 are untouched by the rewrite.
   (check-equal? (artifact-url-on
                  edge-release-base
-                 "https://github.com/turlamai/podlens/releases/download/v9.9.9/podlens-9.9.9-windows-x64.zip")
-                "https://dl.jrtx.site/turlamai/podlens/releases/download/v9.9.9/podlens-9.9.9-windows-x64.zip")
+                 "https://github.com/turlamai-labs/podlens/releases/download/v9.9.9/podlens-9.9.9-windows-x64.zip")
+                "https://dl.jrtx.site/turlamai-labs/podlens/releases/download/v9.9.9/podlens-9.9.9-windows-x64.zip")
   (check-equal? (artifact-url-on
                  github-release-base
-                 "https://github.com/turlamai/podlens/releases/download/v9.9.9/podlens-9.9.9-windows-x64.zip")
-                "https://github.com/turlamai/podlens/releases/download/v9.9.9/podlens-9.9.9-windows-x64.zip")
+                 "https://github.com/turlamai-labs/podlens/releases/download/v9.9.9/podlens-9.9.9-windows-x64.zip")
+                "https://github.com/turlamai-labs/podlens/releases/download/v9.9.9/podlens-9.9.9-windows-x64.zip")
   (check-equal? (artifact-url-on edge-release-base "https://example.com/other.zip")
                 "https://example.com/other.zip")
   (define workflow
@@ -90,7 +90,7 @@
   (check-true (string-contains? workflow "test -s dist/update-manifest.json"))
   (check-false (string-contains? workflow "HAS_UPDATE_KEY"))
   (check-true (string-contains? signer
-                                "https://github.com/turlamai/podlens/releases/download/"))
+                                "https://github.com/turlamai-labs/podlens/releases/download/"))
   (check-false (string-contains? signer "turinglambdaai/podlens")))
 
 

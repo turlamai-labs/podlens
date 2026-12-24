@@ -15,13 +15,13 @@
 
 ## Current owner decision — 2026-11-18 quality-first
 
-This product is in **non-commercial development**. The prior 2026-10/11 product pricing, trial, paid-feature, Free/Pro and family Permit/Commerce rollout decisions are canceled. Do not introduce checkout, subscriptions, activation, commercial entitlement, paid update windows or a paywall. Do not change source-license terms or release signing and identity verification. Prioritize product correctness, reliable native experience, recovery, bilingual README and truthful website claims. The [current family portfolio](https://github.com/turlamai/turlamai.github.io/blob/master/PORTFOLIO.md) governs every slice.
+This product is in **non-commercial development**. The prior 2026-10/11 product pricing, trial, paid-feature, Free/Pro and family Permit/Commerce rollout decisions are canceled. Do not introduce checkout, subscriptions, activation, commercial entitlement, paid update windows or a paywall. Do not change source-license terms or release signing and identity verification. Prioritize product correctness, reliable native experience, recovery, bilingual README and truthful website claims. The [current family portfolio](https://github.com/turlamai-labs/turlamai.github.io/blob/master/PORTFOLIO.md) governs every slice.
 
 指引给 AI agent（及开发者）：如何理解、构建、改动 PodLens。
 
 ## 这是什么
 
-PodLens 是**原生窗口的播客应用**（Glaze 架构，#63 起）：解决「听不懂英文播客」——转写、逐句翻译、总结。一份 Racket 应用核心（`racket/`）经 `backend/main.rkt` 的类型化路由适配进 [Glaze](https://github.com/turlamai/glaze) 载体：三平台各自的第一方 WebView（WebView2 / WKWebView / WebKitGTK）承载**同一份共享 web UI**（`apps/desktop/` + `packages/core/`），窗口、托盘、菜单、媒体键等宿主能力由 glaze 提供。引擎与 CLI 仍共用同一份 Racket 核心：无参数启动 GUI；CLI 走源码方式 `racket racket/cli.rkt <command>`。
+PodLens 是**原生窗口的播客应用**（Glaze 架构，#63 起）：解决「听不懂英文播客」——转写、逐句翻译、总结。一份 Racket 应用核心（`racket/`）经 `backend/main.rkt` 的类型化路由适配进 [Glaze](https://github.com/turlamai-labs/glaze) 载体：三平台各自的第一方 WebView（WebView2 / WKWebView / WebKitGTK）承载**同一份共享 web UI**（`apps/desktop/` + `packages/core/`），窗口、托盘、菜单、媒体键等宿主能力由 glaze 提供。引擎与 CLI 仍共用同一份 Racket 核心：无参数启动 GUI；CLI 走源码方式 `racket racket/cli.rkt <command>`。
 
 | 平台 | 载体 | 验证状态 |
 |---|---|---|
@@ -134,9 +134,9 @@ web UI 取本地音频不加引擎 RPC：宿主路由 `GET api/audio/:id` 按 `<
   `api/host/now-playing_os` 回读、Windows SMTC 探针不变），不宣称 web 桥
   直接等于 OS 集成。
 - 验收进程的合成点击播放依赖 glaze 的 env-gated hatch
-  （`GLAZE_ALLOW_PROGRAMMATIC_PLAYBACK=1`，turlamai/glaze#143/#144）；
+  （`GLAZE_ALLOW_PROGRAMMATIC_PLAYBACK=1`，turlamai-labs/glaze#143/#144）；
   **发布应用禁设该变量**，真实用户手势门槛不变。
-- 真窗截图上下翻转是 glaze 已知 capture artifact（turlamai/glaze#140），
+- 真窗截图上下翻转是 glaze 已知 capture artifact（turlamai-labs/glaze#140），
   不代表 UI 布局问题；目视验收以布局与文案为准。
 - Windows 125–200% 显示缩放截图矩阵仍未执行。
 - 0.7.5 起取消在 UI 侧立即生效：先清进度/落 cancelled，再 best-effort 调
@@ -155,7 +155,7 @@ web UI 取本地音频不加引擎 RPC：宿主路由 `GET api/audio/:id` 按 `<
 
 ## 组合定位（Portfolio placement）
 
-2026-11-18 起，以产品交付质量为目标，不推进收费版、试用、商业授权或结账。既有 LICENSE 和发行签名验证保持不变。当前权威是[产品组合策略](https://github.com/turlamai/turlamai.github.io/blob/master/PORTFOLIO.zh-CN.md)。
+2026-11-18 起，以产品交付质量为目标，不推进收费版、试用、商业授权或结账。既有 LICENSE 和发行签名验证保持不变。当前权威是[产品组合策略](https://github.com/turlamai-labs/turlamai.github.io/blob/master/PORTFOLIO.zh-CN.md)。
 
 ## 产品交付与下一步（2026-11-18）
 
@@ -163,7 +163,7 @@ web UI 取本地音频不加引擎 RPC：宿主路由 `GET api/audio/:id` 按 `<
 
 ## Documentation languages
 
-Public default documentation is English; maintain complete Chinese user paths in `*.zh-CN.md`, with reciprocal links. Update both languages when prices, quotas, installation, recovery, privacy or supported platforms change. API/protocol identifiers and commands remain unchanged; do not maintain a second normative protocol or implementation. Follow the [family language policy](https://github.com/turlamai/turlamai.github.io/blob/master/docs/DOCUMENTATION-LANGUAGES.md). Existing internal notes are not a claim that every document is bilingual.
+Public default documentation is English; maintain complete Chinese user paths in `*.zh-CN.md`, with reciprocal links. Update both languages when prices, quotas, installation, recovery, privacy or supported platforms change. API/protocol identifiers and commands remain unchanged; do not maintain a second normative protocol or implementation. Follow the [family language policy](https://github.com/turlamai-labs/turlamai.github.io/blob/master/docs/DOCUMENTATION-LANGUAGES.md). Existing internal notes are not a claim that every document is bilingual.
 
 ## Public product documentation
 

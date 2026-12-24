@@ -1,7 +1,7 @@
 # PodLens 0.7.5 verification
 
 Tag: `v0.7.5` (rebuild on the Rivet pin containing the RPM fix).
-Latest release: <https://github.com/turlamai/podlens/releases/tag/v0.7.5>.
+Latest release: <https://github.com/turlamai-labs/podlens/releases/tag/v0.7.5>.
 
 ## What changed
 

@@ -101,9 +101,9 @@ jobs:
           architecture: ${{ matrix.racket-arch }}
       - name: Install Rivet + Glaze (catalog)
         run: |
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/rivet.git#${{ needs.validate.outputs.rivet-pin }}'
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/glaze.git#${{ needs.validate.outputs.glaze-pin }}'
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/keyring-wincred.git#v0.1.1'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/rivet.git#${{ needs.validate.outputs.rivet-pin }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/glaze.git#${{ needs.validate.outputs.glaze-pin }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/keyring-wincred.git#v0.1.1'
       - name: Provision Developer ID certificate
         if: env.MACOS_SIGNING_CONFIGURED == 'true'
         env:
@@ -331,9 +331,9 @@ jobs:
           architecture: ${{ matrix.arch }}
       - name: Install Rivet + Glaze (catalog)
         run: |
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/rivet.git#${{ needs.validate.outputs.rivet-pin }}'
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/glaze.git#${{ needs.validate.outputs.glaze-pin }}'
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/keyring-wincred.git#v0.1.1'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/rivet.git#${{ needs.validate.outputs.rivet-pin }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/glaze.git#${{ needs.validate.outputs.glaze-pin }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/keyring-wincred.git#v0.1.1'
       - name: Install packaging tooling
         run: |
           sudo apt-get update
@@ -503,8 +503,8 @@ jobs:
           distribution: full
       - name: Install Glaze (catalog; glaze/update signs and gates the feed)
         run: |
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/glaze.git#${{ needs.validate.outputs.glaze-pin }}'
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/keyring-wincred.git#v0.1.1'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/glaze.git#${{ needs.validate.outputs.glaze-pin }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/keyring-wincred.git#v0.1.1'
       - name: Install OpenSSL 3
         run: brew install openssl@3
       - uses: actions/download-artifact@v4
@@ -576,7 +576,7 @@ jobs:
           "$OPENSSL3" pkey -in "$KEY_FILE" -pubout -out "$RUNNER_TEMP/update-public.pem"
           raco glaze verify-release-assets public/update-manifest.json public \
             "$RUNNER_TEMP/update-public.pem" \
-            --base-url "https://github.com/turlamai/podlens/releases/download/${{ github.ref_name }}" \
+            --base-url "https://github.com/turlamai-labs/podlens/releases/download/${{ github.ref_name }}" \
             --json
         env:
           UPDATE_ED25519_PRIVATE_KEY: ${{ secrets.UPDATE_ED25519_PRIVATE_KEY }}
@@ -585,18 +585,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view "$GITHUB_REF_NAME" -R turlamai/podlens >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" public/* --clobber -R turlamai/podlens
+          if gh release view "$GITHUB_REF_NAME" -R turlamai-labs/podlens >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" public/* --clobber -R turlamai-labs/podlens
           else
             gh release create "$GITHUB_REF_NAME" public/* \
-              -R turlamai/podlens \
+              -R turlamai-labs/podlens \
               --title "PodLens $GITHUB_REF_NAME" \
               --generate-notes
           fi
-          gh release view "$GITHUB_REF_NAME" -R turlamai/podlens --json assets --jq '.assets[].name' |
+          gh release view "$GITHUB_REF_NAME" -R turlamai-labs/podlens --json assets --jq '.assets[].name' |
             while IFS= read -r name; do
               if [ ! -f "public/$name" ]; then
-                gh release delete-asset "$GITHUB_REF_NAME" "$name" --yes -R turlamai/podlens
+                gh release delete-asset "$GITHUB_REF_NAME" "$name" --yes -R turlamai-labs/podlens
               fi
             done
       - name: Attest public build provenance

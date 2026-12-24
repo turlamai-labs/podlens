@@ -29,7 +29,7 @@
          content-length-or-#f
          status-code)
 
-(define http-user-agent "PodLens/1.0 (+https://github.com/turlamai/podlens)")
+(define http-user-agent "PodLens/1.0 (+https://github.com/turlamai-labs/podlens)")
 
 ;; Job-scoped custodian for sockets only. Closing it on cancel unblocks a
 ;; read without closing the job's file ports (status/transcript writes).
