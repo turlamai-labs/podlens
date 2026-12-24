@@ -18,7 +18,7 @@
 
 | 平台 | 下载 | 更新 |
 |---|---|---|
-| macOS 14+（Apple Silicon 与 Intel） | `podlens-<version>-macos-<arch>.dmg`——`arm64` / `x64`，或便携版 `podlens-<version>-macos-<arch>.zip` | 应用内检查 + 校验下载（签名清单），再用新版 DMG/zip 替换应用 |
+| macOS 14+（Apple 芯片） | `podlens-<version>-macos-arm64.dmg`，或便携版 `podlens-<version>-macos-arm64.zip` | 应用内检查 + 校验下载（签名清单），再用新版 DMG/zip 替换应用 |
 | Windows 10+ x64 | `podlens-<version>-windows-x64.msi` 安装器（含开始菜单/桌面快捷方式），或 `podlens-<version>-windows-x64.zip` 便携版 | 应用内检查 + 校验下载；便携版：把新版 zip 解到安装目录上；MSI：重新运行新版安装器（应用内会提示） |
 | Linux x64 / arm64 | `podlens-<version>-linux-<arch>.AppImage`、`.deb`（随包附带 GStreamer 插件闭包含 `gst-libav`，保证 m4a/mp3 可播）、`.rpm`、便携版 `tar.gz`（`bin/` + `lib/` + `public/`，运行 `bin/podlens`），或 `podlens-<version>-linux-<arch>.flatpak` Flatpak 包（app id 为 `site.jrtx.podlens`；用 `flatpak --user install` 安装——数据目录在沙盒内，安装即全新资料库） | tar.gz：应用内检查 + 校验下载，再把新版 tarball 解到应用目录上（有端到端升级资质流程验证）；deb/rpm：系统包管理器；AppImage/Flatpak：替换文件 / 安装新版 bundle |
 

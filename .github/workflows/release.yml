@@ -78,9 +78,6 @@ jobs:
           - arch: arm64
             runner: macos-latest
             racket-arch: arm64
-          - arch: x64
-            runner: macos-15-intel
-            racket-arch: x64
     env:
       # Production signing lights up as soon as the account-level secrets
       # exist (Developer ID p12 + App Store Connect API key) and applies to
@@ -543,7 +540,7 @@ jobs:
           VERSION="$(printf '%s' "$GITHUB_REF_NAME" | cut -c2-)"
           mkdir -p public
           for suffix in \
-            macos-arm64.dmg macos-arm64.zip macos-x64.dmg macos-x64.zip \
+            macos-arm64.dmg macos-arm64.zip \
             windows-x64.msi windows-x64.zip \
             linux-arm64.tar.gz linux-x64.tar.gz \
             linux-amd64.deb linux-arm64.deb \
@@ -565,7 +562,7 @@ jobs:
           cd public
           shasum -a 256 podlens-* | LC_ALL=C sort -k2 > SHA256SUMS
           shasum -a 256 --check SHA256SUMS
-          test "$(grep -c '^' SHA256SUMS)" -eq 20
+          test "$(grep -c '^' SHA256SUMS)" -eq 18
       - name: Gate signed feed against staged assets
         run: |
           set -euo pipefail

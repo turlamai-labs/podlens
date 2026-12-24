@@ -6,7 +6,7 @@
 #   <tag>       release tag, e.g. v0.1.0 (must match the VERSION file)
 #   <dist-dir>  directory containing the release artifacts, i.e. the names
 #               the release pipeline produces:
-#                 podlens-<ver>-macos-arm64.zip   podlens-<ver>-macos-x64.zip
+#                 podlens-<ver>-macos-arm64.zip
 #                 podlens-<ver>-windows-x64.zip
 #                 podlens-<ver>-linux-x64.tar.gz
 #                 podlens-<ver>-linux-arm64.tar.gz
@@ -99,7 +99,6 @@ dist, version, app_id, build, base_url, out = sys.argv[1:7]
 artifacts = []
 for platform, arch, installer, suffix in [
     ("macos", "arm64", "zip", "macos-arm64.zip"),
-    ("macos", "x64", "zip", "macos-x64.zip"),
     ("windows", "x64", "zip", "windows-x64.zip"),
     ("linux", "x64", "tar.gz", "linux-x64.tar.gz"),
     ("linux", "arm64", "tar.gz", "linux-arm64.tar.gz"),

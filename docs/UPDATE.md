@@ -60,7 +60,6 @@ Inner manifest (decoded `payload`) — the glaze manifest schema:
       "url": "https://github.com/…/podlens-0.1.0-macos-arm64.zip",
       "sha256": "<lowercase hex>", "size": 12345678,
       "installer": "zip", "arguments": [], "signature": null },
-    { "platform": "macos", "architecture": "x64", "…": "…" },
     { "platform": "windows", "architecture": "x64", "…": "…" },
     { "platform": "linux", "architecture": "x64",
       "url": "https://github.com/…/podlens-0.1.0-linux-x64.tar.gz",
@@ -106,7 +105,7 @@ touched by an update.
 
 | Platform | Feed entry | Portable install form | Upgrade path |
 |---|---|---|---|
-| macOS arm64 / x64 | `macos`/`arm64` / `x64` zip | `.app` bundle from the DMG, or the zip tree | in-app check + verified download, then replace the app with the newer DMG/zip (the UI links the releases page); the data dir survives |
+| macOS arm64 | `macos`/`arm64` zip | `.app` bundle from the DMG, or the zip tree | in-app check + verified download, then replace the app with the newer DMG/zip (the UI links the releases page); the data dir survives |
 | Windows x64 | `windows`/`x64` zip | `podlens.exe` + `lib/` + `public/` tree, or the MSI install | in-app check + verified download; portable tree: extract the newer zip over the install dir; MSI: re-run the newer installer (the UI points you to it) |
 | Linux x64 / arm64 | `linux`/`x64` / `arm64` tar.gz | extracted tree `bin/` + `lib/` + `public/`, launcher `bin/podlens`; or deb/rpm/AppImage/Flatpak | tar.gz tree: extract the newer tarball over the app directory (the documented path, qualified end-to-end by `.github/workflows/appimage-upgrade-qualification.yml`); deb/rpm: package manager; AppImage/Flatpak: replace the file / install the newer bundle |
 

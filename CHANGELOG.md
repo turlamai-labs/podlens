@@ -5,6 +5,10 @@ All notable changes to PodLens are documented here. Format follows
 
 ## Unreleased
 
+### Changed
+
+- Intel macOS is dropped: macOS is Apple silicon only, so releases no longer build or ship the macos-x64 DMG and ZIP (18 assets per release), and the update feed carries the arm64 package alone.
+
 ### Added
 
 - Agent entry points next to the window (#102): the operation table in
