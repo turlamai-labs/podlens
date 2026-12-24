@@ -674,10 +674,10 @@ async function onAction(el: HTMLElement): Promise<void> {
       await apiPost('api/host/reveal', { path: '' }).catch(() => {});
       break;
     case 'about-website':
-      await apiPost('api/host/open_external', { url: 'https://github.com/turlamai/podlens' }).catch(() => {});
+      await apiPost('api/host/open_external', { url: 'https://github.com/turlamai-labs/podlens' }).catch(() => {});
       break;
     case 'about-issue':
-      await apiPost('api/host/open_external', { url: 'https://github.com/turlamai/podlens/issues' }).catch(() => {});
+      await apiPost('api/host/open_external', { url: 'https://github.com/turlamai-labs/podlens/issues' }).catch(() => {});
       break;
     case 'close-dialog':
       closeDialog();

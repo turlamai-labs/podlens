@@ -52,7 +52,7 @@ BUILD="$(sed -nE 's/^\(define app-build ([0-9]+)\).*/\1/p' "$ROOT/racket/update.
   exit 1
 }
 
-BASE_URL="${RELEASE_ASSET_BASE_URL:-https://github.com/turlamai/podlens/releases/download/$TAG}"
+BASE_URL="${RELEASE_ASSET_BASE_URL:-https://github.com/turlamai-labs/podlens/releases/download/$TAG}"
 
 # Ed25519 needs OpenSSL 3+ (macOS ships LibreSSL, which cannot do it).
 OPENSSL_BIN="${OPENSSL_BIN:-}"

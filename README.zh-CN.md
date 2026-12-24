@@ -2,7 +2,7 @@
 
 听得懂的英文播客。跨平台桌面播客应用：用你自己的大模型 API key，把英文单集转写、逐句翻译、自动总结——为"读得懂、听不懂"的听众而生。
 
-[![CI](https://github.com/turlamai/podlens/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai/podlens/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/turlamai/podlens)](https://github.com/turlamai/podlens/releases/latest) ![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey) [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![CI](https://github.com/turlamai-labs/podlens/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai-labs/podlens/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/turlamai-labs/podlens)](https://github.com/turlamai-labs/podlens/releases/latest) ![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey) [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
 [English](README.md) · **中文**
 
@@ -14,7 +14,7 @@
 
 ## 安装
 
-从 [Releases](https://github.com/turlamai/podlens/releases/latest) 下载：
+从 [Releases](https://github.com/turlamai-labs/podlens/releases/latest) 下载：
 
 | 平台 | 下载 | 更新 |
 |---|---|---|
@@ -22,7 +22,7 @@
 | Windows 10+ x64 | `podlens-<version>-windows-x64.msi` 安装器（含开始菜单/桌面快捷方式），或 `podlens-<version>-windows-x64.zip` 便携版 | 应用内检查 + 校验下载；便携版：把新版 zip 解到安装目录上；MSI：重新运行新版安装器（应用内会提示） |
 | Linux x64 / arm64 | `podlens-<version>-linux-<arch>.AppImage`、`.deb`（随包附带 GStreamer 插件闭包含 `gst-libav`，保证 m4a/mp3 可播）、`.rpm`、便携版 `tar.gz`（`bin/` + `lib/` + `public/`，运行 `bin/podlens`），或 `podlens-<version>-linux-<arch>.flatpak` Flatpak 包（app id 为 `site.jrtx.podlens`；用 `flatpak --user install` 安装——数据目录在沙盒内，安装即全新资料库） | tar.gz：应用内检查 + 校验下载，再把新版 tarball 解到应用目录上（有端到端升级资质流程验证）；deb/rpm：系统包管理器；AppImage/Flatpak：替换文件 / 安装新版 bundle |
 
-每个发布都带 `SHA256SUMS` 校验清单和 Sigstore 构建来源证明（`gh attestation verify <file> -R turlamai/podlens`）。
+每个发布都带 `SHA256SUMS` 校验清单和 Sigstore 构建来源证明（`gh attestation verify <file> -R turlamai-labs/podlens`）。
 
 更新走 Ed25519 签名清单（[docs/UPDATE.md](docs/UPDATE.md)）：应用先验签名、哈希与字节数，安装始终由用户按上表方式完成。macOS 在配置了发布证书时做 Developer ID 签名 + 公证；缺证书时 tag 发布直接失败关闭，不发 ad-hoc 产物。
 
@@ -48,7 +48,7 @@
 
 ## 工作原理
 
-PodLens 基于 [glaze](https://github.com/turlamai/glaze) 构建：一个共享的 Racket 后端（订阅解析、媒体库、AI 流水线、更新客户端）服务一份共享 web UI，跑在各平台自己的系统 WebView 里——WKWebView、WebView2、WebKitGTK。不是 Electron：不捆绑浏览器，没有后台守护进程。
+PodLens 基于 [glaze](https://github.com/turlamai-labs/glaze) 构建：一个共享的 Racket 后端（订阅解析、媒体库、AI 流水线、更新客户端）服务一份共享 web UI，跑在各平台自己的系统 WebView 里——WKWebView、WebView2、WebKitGTK。不是 Electron：不捆绑浏览器，没有后台守护进程。
 
 ```text
                  Racket 应用核心
@@ -100,8 +100,8 @@ PodLens 基于 [glaze](https://github.com/turlamai/glaze) 构建：一个共享�
 添加播客 RSS 地址，选一集，点 **一键听懂**。或者在终端：
 
 ```bash
-git clone https://github.com/turlamai/podlens && cd podlens
-raco pkg install --auto --no-docs 'https://github.com/turlamai/glaze.git#<ci.yml 中的 GLAZE_PIN>'
+git clone https://github.com/turlamai-labs/podlens && cd podlens
+raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/glaze.git#<ci.yml 中的 GLAZE_PIN>'
 racket racket/cli.rkt add "https://feeds.example.com/show.xml"
 racket racket/cli.rkt episodes <feed-id>
 racket racket/cli.rkt transcribe <episode-id>
@@ -141,7 +141,7 @@ podlens/
 前置：[Racket CS](https://racket-lang.org/)（stable，full 分布）并安装 pinned 的 glaze 包；Node.js 用于 web UI 构建。Linux 另需 GTK3 + WebKitGTK 4.1 + GStreamer 运行包（精确清单见 `.github/workflows/acceptance.yml`）。
 
 ```bash
-raco pkg install --auto --no-docs 'https://github.com/turlamai/glaze.git#<GLAZE_PIN>'
+raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/glaze.git#<GLAZE_PIN>'
 npm --prefix apps/desktop ci && npm --prefix apps/desktop run build
 raco test tests/        # 后端测试（假服务器，不需要真实 key）
 racket verify.rkt       # 本平台真窗验收旅程

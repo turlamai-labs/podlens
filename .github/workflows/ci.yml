@@ -60,9 +60,9 @@ jobs:
       - name: Install Rivet + Glaze (catalog)
         if: runner.os != 'Windows'
         run: |
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/rivet.git#${{ env.RIVET_PIN }}'
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/glaze.git#${{ env.GLAZE_PIN }}'
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/keyring-wincred.git#v0.1.1'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/rivet.git#${{ env.RIVET_PIN }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/glaze.git#${{ env.GLAZE_PIN }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/keyring-wincred.git#v0.1.1'
         shell: bash
       - name: Compile backend
         run: raco make racket/core/*.rkt racket/update.rkt racket/backend.rkt racket/cli.rkt racket/mcp.rkt racket/operations.rkt
@@ -121,20 +121,20 @@ jobs:
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          git clone --no-checkout https://github.com/turlamai/rivet.git rivet-src
+          git clone --no-checkout https://github.com/turlamai-labs/rivet.git rivet-src
           git -C rivet-src checkout ${{ env.GLAZE_RIVET_PIN }}
           raco pkg install --auto --no-docs ./rivet-src
-          git clone --no-checkout https://github.com/turlamai/glaze.git glaze-src
+          git clone --no-checkout https://github.com/turlamai-labs/glaze.git glaze-src
           git -C glaze-src checkout ${{ env.GLAZE_PIN }}
           raco pkg install --auto --no-docs ./glaze-src
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/keyring-wincred.git#v0.1.1'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/keyring-wincred.git#v0.1.1'
       - name: Install pinned Rivet + Glaze (catalog)
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/rivet.git#${{ env.GLAZE_RIVET_PIN }}'
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/glaze.git#${{ env.GLAZE_PIN }}'
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/keyring-wincred.git#v0.1.1'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/rivet.git#${{ env.GLAZE_RIVET_PIN }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/glaze.git#${{ env.GLAZE_PIN }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/keyring-wincred.git#v0.1.1'
       - name: Linux webview runtime deps
         if: runner.os == 'Linux'
         run: |

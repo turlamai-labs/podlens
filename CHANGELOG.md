@@ -27,7 +27,7 @@ deleted. The Racket engine and its data formats are unchanged; an existing
 
 - **Carrier**: the three native hosts (SwiftUI / WinUI 3 / GTK4) are
   replaced by one shared web UI running in each platform's system WebView
-  through [glaze](https://github.com/turlamai/glaze) (WKWebView / WebView2
+  through [glaze](https://github.com/turlamai-labs/glaze) (WKWebView / WebView2
   / WebKitGTK). Typed RPC over token-gated loopback HTTP; audio streamed
   over a Range-capable host route; HTML5 playback with MediaSession and
   per-platform OS Now Playing (Control Center / SMTC / MPRIS); tray and
@@ -795,7 +795,7 @@ deleted. The Racket engine and its data formats are unchanged; an existing
   labels now use `%g` and read 1×, 1.5×, 2.5×, 3×.
 - Update checks no longer rely on a drifted hardcoded version: the backend
   and CLI share one `app/version.rkt` mirroring `rivet.rktd` (the
-  deployment identity is not yet exposed by Rivet — turlamai/rivet#97).
+  deployment identity is not yet exposed by Rivet — turlamai-labs/rivet#97).
   Released 1.2.0 builds kept reporting "update available" against
   themselves through the backend RPC and CLI paths.
 - RFC 822 feed dates with numeric UTC offsets were read as wall-clock UTC:
@@ -813,8 +813,8 @@ deleted. The Racket engine and its data formats are unchanged; an existing
   the chunk window instead of collapsing subsequent timestamps; the
   multipart upload path closes its connection; the vendored pure-Racket
   SHA-256 was removed (digest utilities proposed upstream as
-  turlamai/rivet#99; the port-probing test workaround is
-  turlamai/rivet#98).
+  turlamai-labs/rivet#99; the port-probing test workaround is
+  turlamai-labs/rivet#98).
 
 ## 1.2.0 - 2026-09-30
 

@@ -24,13 +24,13 @@
   (unless (and keel-pin (not (equal? keel-pin "")))
     (error 'ci-install-windows-deps "KEEL_PIN is missing"))
   (pkg-install-command #:auto #t #:no-docs #t
-                       (format "https://github.com/turlamai/keel.git#~a" keel-pin)))
+                       (format "https://github.com/turlamai-labs/keel.git#~a" keel-pin)))
 (pkg-install-command #:auto #t #:no-docs #t
-                     (format "https://github.com/turlamai/rivet.git#~a" rivet-pin))
+                     (format "https://github.com/turlamai-labs/rivet.git#~a" rivet-pin))
 (pkg-install-command #:auto #t #:no-docs #t
-                     (format "https://github.com/turlamai/glaze.git#~a" glaze-pin))
+                     (format "https://github.com/turlamai-labs/glaze.git#~a" glaze-pin))
 (when acceptance?
   (pkg-install-command #:auto #t #:no-docs #t #:skip-installed #t "crypto"))
 
 ;; Credential backend uses the same verified TLS trust sources.
-(pkg-install-command #:auto #t #:no-docs #t "https://github.com/turlamai/keyring-wincred.git#v0.1.1")
+(pkg-install-command #:auto #t #:no-docs #t "https://github.com/turlamai-labs/keyring-wincred.git#v0.1.1")

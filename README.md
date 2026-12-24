@@ -2,7 +2,7 @@
 
 Podcasts, in your language. A cross-platform desktop podcast player that transcribes, translates and summarizes English episodes with your own LLM API key — for listeners who understand far more reading than hearing.
 
-[![CI](https://github.com/turlamai/podlens/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai/podlens/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/turlamai/podlens)](https://github.com/turlamai/podlens/releases/latest) ![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey) [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![CI](https://github.com/turlamai-labs/podlens/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai-labs/podlens/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/turlamai-labs/podlens)](https://github.com/turlamai-labs/podlens/releases/latest) ![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey) [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
 **English** · [中文](README.zh-CN.md)
 
@@ -14,7 +14,7 @@ Free BYOK application. There is no PodLens hosted-AI subscription; your configur
 
 ## Install
 
-Download from [Releases](https://github.com/turlamai/podlens/releases/latest):
+Download from [Releases](https://github.com/turlamai-labs/podlens/releases/latest):
 
 | Platform | Download | Updates |
 |---|---|---|
@@ -23,7 +23,7 @@ Download from [Releases](https://github.com/turlamai/podlens/releases/latest):
 | Linux x64 / arm64 | `podlens-<version>-linux-<arch>.AppImage`, `.deb` (ships the GStreamer plugin closure incl. `gst-libav` for m4a/mp3), `.rpm`, the portable `tar.gz` (`bin/` + `lib/` + `public/`, run `bin/podlens`), or a `podlens-<version>-linux-<arch>.flatpak` bundle (app id `site.jrtx.podlens`; install with `flatpak --user install` — sandboxed data dir, so it starts a fresh library) | tar.gz: in-app check + verified download, then extract the newer tarball over the app directory; deb/rpm: package manager; AppImage/Flatpak: replace the file / install the newer bundle |
 
 Every release carries a `SHA256SUMS` manifest and Sigstore build provenance
-(`gh attestation verify <file> -R turlamai/podlens`).
+(`gh attestation verify <file> -R turlamai-labs/podlens`).
 
 Updates arrive through an Ed25519-signed manifest
 ([docs/UPDATE.md](docs/UPDATE.md)); the app verifies signature, hash and
@@ -54,7 +54,7 @@ The transcripts, translations and summaries are cached on disk, so an episode is
 
 ## How it works
 
-PodLens is built on [glaze](https://github.com/turlamai/glaze): one shared Racket backend (feed parsing, library storage, the AI pipeline, the update client) serving one shared web UI inside each platform's own system WebView — WKWebView, WebView2, WebKitGTK. Not Electron: no bundled browser, no helper daemon.
+PodLens is built on [glaze](https://github.com/turlamai-labs/glaze): one shared Racket backend (feed parsing, library storage, the AI pipeline, the update client) serving one shared web UI inside each platform's own system WebView — WKWebView, WebView2, WebKitGTK. Not Electron: no bundled browser, no helper daemon.
 
 ```text
                  Racket application core
@@ -105,8 +105,8 @@ Open Settings and fill in:
 Add a podcast RSS URL, pick an episode, press **Understand** (一键听懂). Or from a terminal:
 
 ```bash
-git clone https://github.com/turlamai/podlens && cd podlens
-raco pkg install --auto --no-docs 'https://github.com/turlamai/glaze.git#<GLAZE_PIN from .github/workflows/ci.yml>'
+git clone https://github.com/turlamai-labs/podlens && cd podlens
+raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/glaze.git#<GLAZE_PIN from .github/workflows/ci.yml>'
 racket racket/cli.rkt add "https://feeds.example.com/show.xml"
 racket racket/cli.rkt episodes <feed-id>
 racket racket/cli.rkt transcribe <episode-id>
@@ -147,7 +147,7 @@ podlens/
 Prerequisites: [Racket CS](https://racket-lang.org/) (stable, full distribution) with the pinned glaze package installed, and Node.js for the web UI build. Linux additionally needs GTK3 + WebKitGTK 4.1 + GStreamer runtime packages (see `.github/workflows/acceptance.yml` for the exact list).
 
 ```bash
-raco pkg install --auto --no-docs 'https://github.com/turlamai/glaze.git#<GLAZE_PIN>'
+raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/glaze.git#<GLAZE_PIN>'
 npm --prefix apps/desktop ci && npm --prefix apps/desktop run build
 raco test tests/        # backend tests (no API key needed — fake server)
 racket verify.rkt       # real-window acceptance journeys on this platform

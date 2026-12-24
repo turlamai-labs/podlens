@@ -91,23 +91,23 @@
 ;; the fallback; nothing about trust changes, because the manifest signature
 ;; and the artifact SHA-256 are verified whichever host delivered the bytes.
 (define default-update-base-url
-  "https://dl.jrtx.site/turlamai/podlens/releases/latest/download")
+  "https://dl.jrtx.site/turlamai-labs/podlens/releases/latest/download")
 
 (define github-update-base-url
-  "https://github.com/turlamai/podlens/releases/latest/download")
+  "https://github.com/turlamai-labs/podlens/releases/latest/download")
 
 (define current-update-base-url (make-parameter #f))
 
 ;; Human-facing releases page; the open-releases RPC sends hosts here.
 (define releases-page
-  "https://github.com/turlamai/podlens/releases/latest")
+  "https://github.com/turlamai-labs/podlens/releases/latest")
 
 ;; The artifact URL named by the signed manifest, served by BASE (the edge
 ;; or GitHub release base) when it is a release asset of this repository.
 ;; Any other URL is kept as it is, so the feed is never rewritten for a
 ;; host it does not name.
-(define github-release-base "https://github.com/turlamai/podlens/releases")
-(define edge-release-base "https://dl.jrtx.site/turlamai/podlens/releases")
+(define github-release-base "https://github.com/turlamai-labs/podlens/releases")
+(define edge-release-base "https://dl.jrtx.site/turlamai-labs/podlens/releases")
 
 (define (artifact-url-on base url)
   (define prefix (string-append github-release-base "/download/"))
