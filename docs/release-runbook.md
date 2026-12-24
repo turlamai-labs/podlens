@@ -37,7 +37,7 @@ git push origin v0.1.0
 
 1. validates tag == VERSION == racket/version.rkt == CHANGELOG section,
    and reads the single-source `GLAZE_PIN` from `ci.yml`;
-2. macOS (arm64 + x64 matrix): `raco glaze build --installer --sign
+2. macOS (arm64): `raco glaze build --installer --sign
    --notarize` → notarized DMG (human installer) + ditto zip (update
    feed) + per-artifact sha256;
 3. Windows: `raco glaze build --installer` → x64 MSI + staged portable
@@ -54,7 +54,7 @@ git push origin v0.1.0
 
 ## 3. Publish checklist
 
-- [ ] Release page lists per-arch DMG + zip (`podlens-<ver>-macos-{arm64,x64}.{dmg,zip}`),
+- [ ] Release page lists per-arch DMG + zip (`podlens-<ver>-macos-arm64.{dmg,zip}`),
       `podlens-<ver>-windows-x64.{msi,zip}`,
       `podlens-<ver>-linux-{x64,arm64}.{deb,rpm,AppImage,flatpak,tar.gz}`,
       per-artifact `.sha256`, the signed `update-manifest.json` wrapper

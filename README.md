@@ -18,7 +18,7 @@ Download from [Releases](https://github.com/turlamai/podlens/releases/latest):
 
 | Platform | Download | Updates |
 |---|---|---|
-| macOS 14+ (Apple Silicon & Intel) | `podlens-<version>-macos-<arch>.dmg` — `arm64` / `x64`, or the portable `podlens-<version>-macos-<arch>.zip` | in-app check + verified download (signed manifest), then replace the app with the newer DMG/zip |
+| macOS 14+ (Apple silicon) | `podlens-<version>-macos-arm64.dmg`, or the portable `podlens-<version>-macos-arm64.zip` | in-app check + verified download (signed manifest), then replace the app with the newer DMG/zip |
 | Windows 10+ x64 | `podlens-<version>-windows-x64.msi` installer (start-menu & desktop shortcuts), or `podlens-<version>-windows-x64.zip` portable | in-app check + verified download; portable: extract the newer zip over the install dir; MSI: re-run the newer installer (the app points you to it) |
 | Linux x64 / arm64 | `podlens-<version>-linux-<arch>.AppImage`, `.deb` (ships the GStreamer plugin closure incl. `gst-libav` for m4a/mp3), `.rpm`, the portable `tar.gz` (`bin/` + `lib/` + `public/`, run `bin/podlens`), or a `podlens-<version>-linux-<arch>.flatpak` bundle (app id `site.jrtx.podlens`; install with `flatpak --user install` — sandboxed data dir, so it starts a fresh library) | tar.gz: in-app check + verified download, then extract the newer tarball over the app directory; deb/rpm: package manager; AppImage/Flatpak: replace the file / install the newer bundle |
 
