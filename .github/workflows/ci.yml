@@ -29,17 +29,33 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, macos-vmpal, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - name: Version preflight (VERSION == racket/version.rkt)
         run: bash scripts/check-release-version.sh
         shell: bash
       - name: Install Racket (CS)
+        if: runner.os != 'macOS'
         uses: Bogdanp/setup-racket@v1.15
         with:
           version: stable
           distribution: full
+      - name: Use Racket on the shared macOS runner
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          # Racket is preinstalled in the VMPal macOS virtual machine.
+          version="stable"
+          case "$version" in stable|current) version=9.3 ;; esac
+          echo "$HOME/tools/racket-$version/bin" >> "$GITHUB_PATH"
+          if [ -d "$HOME/tools/cmake/CMake.app/Contents/bin" ]; then
+            echo "$HOME/tools/cmake/CMake.app/Contents/bin" >> "$GITHUB_PATH"
+          fi
+          # The system openssl is LibreSSL without Ed25519.
+          if [ -d "$HOME/tools/openssl/bin" ]; then
+            echo "$HOME/tools/openssl/bin" >> "$GITHUB_PATH"
+          fi
       - name: Export trusted Mozilla CA roots for Windows Racket
         if: runner.os == 'Windows'
         shell: pwsh
@@ -106,14 +122,30 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, macos-vmpal, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - name: Install Racket (CS)
+        if: runner.os != 'macOS'
         uses: Bogdanp/setup-racket@v1.15
         with:
           version: stable
           distribution: full
+      - name: Use Racket on the shared macOS runner
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          # Racket is preinstalled in the VMPal macOS virtual machine.
+          version="stable"
+          case "$version" in stable|current) version=9.3 ;; esac
+          echo "$HOME/tools/racket-$version/bin" >> "$GITHUB_PATH"
+          if [ -d "$HOME/tools/cmake/CMake.app/Contents/bin" ]; then
+            echo "$HOME/tools/cmake/CMake.app/Contents/bin" >> "$GITHUB_PATH"
+          fi
+          # The system openssl is LibreSSL without Ed25519.
+          if [ -d "$HOME/tools/openssl/bin" ]; then
+            echo "$HOME/tools/openssl/bin" >> "$GITHUB_PATH"
+          fi
       # raco's HTTPS goes through Racket's OpenSSL, whose Windows
       # certificate-store loader crashes on some runner images; git's own
       # TLS is stable, so clone the pinned checkouts and install from disk.
