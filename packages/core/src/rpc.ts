@@ -1,4 +1,4 @@
-// Generated from rivet-schema.json by scripts/gen-rpc-types.py — do not edit.
+// Generated from backend/domain-contract.json by scripts/gen-rpc-types.py — do not edit.
 // Regenerate: pnpm gen:rpc (review the diff; the schema is the single source).
 
 import { apiPost } from './bridge';

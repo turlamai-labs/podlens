@@ -45,14 +45,12 @@
                   [data-dir podlens-data-dir]
                   [audio-dir podlens-audio-dir]) ; engine data home
          "../racket/version.rkt"
-         ;; Static require: registration happens at load time AND raco exe
-         ;; embeds the engine for packaged builds (a runtime dynamic-require
-         ;; cannot resolve source paths inside the distribution).
-         (prefix-in engine: "../racket/backend.rkt")
+         ;; Static require embeds the transport-neutral domain in packaged builds.
+         (prefix-in engine: "../racket/domain.rkt")
          "wire-codec.rkt")
 
 ;; The route list schema tooling reads (glaze.rktd points here).
-;; start-engine! wires the codec to the in-process RVT1 transport — the
+;; start-engine! wires the codec to the direct domain dispatcher — the
 ;; app entry and the real-window verifier both call it; schema checks
 ;; load this module without starting anything.
 (provide api start-engine!
@@ -110,10 +108,10 @@
       (bus-broadcast! bus (string->symbol name) (json-safe data))]
      [_ (bus-broadcast! bus 'engine-event (json-safe payload))]))
 
-;; ---- typed RPC surface (1:1 with rivet-schema.json) ----------------------
+;; ---- typed RPC surface (1:1 with backend/domain-contract.json) ----------------------
 ;; Structured DTOs (records/lists) ride GValue at the transport boundary;
 ;; their shapes are enforced by the schema-driven codec, and the surface
-;; gate keeps names/arity/scalar types aligned with rivet-schema.json.
+;; gate keeps names/arity/scalar types aligned with backend/domain-contract.json.
 
 (define-api-routes api-typed
   ;; health
@@ -650,7 +648,7 @@
 (define (start-engine!)
   (unless engine-started?
     (engine:start-direct! relay-engine-event!)
-    (set-rvt1-call! engine:direct-call)
+    (set-domain-call! engine:direct-call)
     (set! engine-started? #t)))
 
 (module+ main

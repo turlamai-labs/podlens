@@ -1,17 +1,10 @@
 #lang racket/base
 
-;; Schema-driven JSON <-> RVT1 wire codec (#63).
-;;
-;; rivet-schema.json stays the single source of the RPC contract: record
-;; field order, optional void-encoding and list element types all come
-;; from that file at load time — nothing here hardcodes a DTO shape. The
-;; web side speaks camelCase JSON objects; RVT1 speaks field-ordered
-;; lists with (void) for absent optionals. This module is the only place
-;; the two representations meet.
-;;
-;; The engine itself (racket/podlens) is untouched: the adapter drives the
-;; production backend module over real RVT1 frames (backend/rvt1.rkt),
-;; exactly the path racket/tests/backend-wire-test.rkt exercises.
+;; PodLens domain JSON adapter.
+;; The independent domain contract defines argument types, positional
+;; record fields and optional values. The production Glaze host dispatches
+;; directly to domain.rkt.
+;; JSON names and DTO shapes remain compatible with existing clients.
 
 (require glaze/api      ; exn:fail:glaze:bad-param — message passes both carriers
          json
@@ -26,7 +19,7 @@
          wire->json
          rpc/json)
 
-(define-runtime-path schema-path "../rivet-schema.json")
+(define-runtime-path schema-path "domain-contract.json")
 
 (define schema
   (call-with-input-file schema-path read-json))
@@ -143,15 +136,15 @@
     [kind (error 'rpc/json "unsupported type kind: ~a" kind)]))
 
 ;; ---- one RPC call, JSON in / JSON out ------------------------------------
-;; rvt1-call is injected by backend/main.rkt (avoids a module cycle: the
-;; codec must stay loadable without starting the serve thread).
+;; The domain dispatcher is injected by backend/main.rkt so the codec
+;; remains loadable without starting the application runtime.
 
-(define rvt1-call-box (box #f))
+(define domain-call-box (box #f))
 
-(define (set-rvt1-call! proc)
-  (set-box! rvt1-call-box proc))
+(define (set-domain-call! proc)
+  (set-box! domain-call-box proc))
 
-(provide set-rvt1-call!)
+(provide set-domain-call!)
 
 (define (rpc/json name args)
   (define spec (rpc-spec name))
@@ -159,9 +152,9 @@
     (for/list ([a (in-list (hash-ref spec 'arguments))])
       (define key (string->symbol (kebab->camel (hash-ref a 'name))))
       (json->wire (hash-ref args key 'null) (hash-ref a 'type))))
-  (define call (unbox rvt1-call-box))
+  (define call (unbox domain-call-box))
   (unless call
-    (error 'rpc/json "RVT1 transport not started"))
+    (error 'rpc/json "Domain dispatcher not started"))
   (define-values (result err) (apply call name wire-args))
   (when err
     ;; The engine's message is the user-facing message (save-lifecycle

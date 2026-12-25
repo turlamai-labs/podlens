@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generate packages/core/src/rpc.ts from rivet-schema.json (#63).
+"""Generate packages/core/src/rpc.ts from backend/domain-contract.json (#63).
 
-rivet-schema.json is the single source of the RPC contract. This generator
+backend/domain-contract.json is the single source of the RPC contract. This generator
 emits the web-side typed client: one interface per record (camelCase DTO
 keys), one typed async function per RPC. The Racket adapter
 (backend/wire-codec.rkt) reads the same file for the wire conversion, and
@@ -14,7 +14,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SCHEMA = ROOT / "rivet-schema.json"
+SCHEMA = ROOT / "backend/domain-contract.json"
 OUT = ROOT / "packages" / "core" / "src" / "rpc.ts"
 
 
@@ -45,7 +45,7 @@ def ts_type(t: dict) -> str:
 def main() -> None:
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
     lines = [
-        "// Generated from rivet-schema.json by scripts/gen-rpc-types.py — do not edit.",
+        "// Generated from backend/domain-contract.json by scripts/gen-rpc-types.py — do not edit.",
         "// Regenerate: pnpm gen:rpc (review the diff; the schema is the single source).",
         "",
         "import { apiPost } from './bridge';",

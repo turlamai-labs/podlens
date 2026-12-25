@@ -1,48 +1,6 @@
 {
-  "device-rpcs": [],
-  "enums": [],
-  "events": [
-    {
-      "name": "episodes-changed",
-      "type": {
-        "kind": "scalar",
-        "name": "String"
-      }
-    },
-    {
-      "name": "job-progress",
-      "type": {
-        "element": {
-          "kind": "scalar",
-          "name": "String"
-        },
-        "kind": "list"
-      }
-    },
-    {
-      "name": "notify",
-      "type": {
-        "kind": "scalar",
-        "name": "String"
-      }
-    },
-    {
-      "name": "open-url",
-      "type": {
-        "kind": "scalar",
-        "name": "String"
-      }
-    },
-    {
-      "name": "update-available",
-      "type": {
-        "kind": "scalar",
-        "name": "String"
-      }
-    }
-  ],
-  "format": "rivet-schema",
-  "format-version": 1,
+  "format": "podlens-json-api",
+  "version": 1,
   "records": [
     {
       "fields": [
@@ -713,16 +671,6 @@
       "result": {
         "kind": "record",
         "name": "UpdateState"
-      }
-    }
-  ],
-  "rvt-protocol": 1,
-  "states": [
-    {
-      "name": "version",
-      "type": {
-        "kind": "scalar",
-        "name": "String"
       }
     }
   ]
