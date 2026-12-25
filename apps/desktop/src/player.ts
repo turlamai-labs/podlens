@@ -358,7 +358,9 @@ function onTime(): void {
       }
     }
     document.querySelectorAll('.sentence').forEach((el) => {
-      el.classList.toggle('current', Number((el as HTMLElement).dataset.sec) === state.reading);
+      const current = Number((el as HTMLElement).dataset.sec) === state.reading;
+      el.classList.toggle('current', current);
+      el.setAttribute('aria-current', String(current));
     });
   }
   hooks.syncPositionUi();

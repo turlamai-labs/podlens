@@ -79,8 +79,9 @@ const scrollPositions: Record<string, number> = {};
 
 function render(): void {
   const focused = document.activeElement as HTMLElement | null;
-  const focusKey = focused?.dataset ? JSON.stringify(focused.dataset) : '';
-  const focusId = focused?.id;
+  const insideApp = focused?.closest('#app');
+  const focusKey = insideApp && focused?.dataset ? JSON.stringify(focused.dataset) : '';
+  const focusId = insideApp ? focused?.id : undefined;
   const previousScroll = $('.main-scroll')?.scrollTop || 0;
   document.documentElement.classList.toggle('dark', state.dark);
   document.documentElement.lang = state.lang === 'en' ? 'en' : 'zh-CN';
@@ -334,6 +335,28 @@ function checkApiBase(): boolean {
   return valid;
 }
 
+// Keep theme interactions independent of backend response latency. Serialize
+// writes so a rapid pair of toggles cannot persist in reverse order.
+let appearanceWrites: Promise<void> = Promise.resolve();
+let appearanceRevision = 0;
+
+function changeAppearance(mode: string): void {
+  const revision = ++appearanceRevision;
+  state.settings['appearance'] = mode;
+  applyAppearance();
+  render();
+  appearanceWrites = appearanceWrites.then(async () => {
+    if (revision !== appearanceRevision) return;
+    try {
+      await settingsSet('appearance', mode);
+    } catch (err) {
+      if (revision === appearanceRevision) {
+        notify(t('fetchFailed', String(err instanceof Error ? err.message : err)));
+      }
+    }
+  });
+}
+
 async function saveSettings(): Promise<void> {
   if (!checkApiBase()) return;
   const val = (id: string): string => ($(id) as HTMLInputElement | null)?.value.trim() ?? '';
@@ -400,14 +423,9 @@ async function onAction(el: HTMLElement): Promise<void> {
       el.setAttribute('aria-label', open ? t('ui-nav-close') : t('ui-nav-open'));
       break;
     }
-    case 'theme': {
-      const mode = state.dark ? 'light' : 'dark';
-      await settingsSet('appearance', mode).catch(() => {});
-      state.settings['appearance'] = mode;
-      applyAppearance();
-      render();
+    case 'theme':
+      changeAppearance(state.dark ? 'light' : 'dark');
       break;
-    }
     case 'discover':
       await navigate('discover');
       break;
@@ -787,12 +805,7 @@ async function boot(): Promise<void> {
     const el = event.target as HTMLInputElement;
     if (el.id === 'rate') player.setRate(Number(el.value));
     if (el.id === 'sleep') player.setSleep(Number(el.value));
-    if (el.id === 'theme-choice') {
-      state.settings['appearance'] = el.value;
-      void settingsSet('appearance', el.value).catch(() => {});
-      applyAppearance();
-      render();
-    }
+    if (el.id === 'theme-choice') changeAppearance(el.value);
     if (el.id === 'auto-follow') setFollow(el.checked, false);
     if (el.id === 'ui-lang') {
       void settingsSet('ui-lang', el.value).then(() => loadSettings()).then(() => render());

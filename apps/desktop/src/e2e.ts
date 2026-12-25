@@ -207,11 +207,19 @@ export async function runHarnessIfGated(): Promise<void> {
     return document.querySelector('h1')?.textContent ?? '';
   });
   await step('theme-toggle', async () => {
+    const initial = document.documentElement.classList.contains('dark');
+    const glyph = () => document.querySelector('[data-action="theme"] svg path')?.getAttribute('d');
+    const matchesTheme = (dark: boolean) => dark
+      ? glyph()?.startsWith('M20 15.2')
+      : !!document.querySelector('[data-action="theme"] svg circle');
+    expect(matchesTheme(initial), 'initial theme icon does not match active theme');
     click('[data-action="theme"]');
-    await wait(250);
+    await until(() => document.documentElement.classList.contains('dark') !== initial, 3000, 'theme flip');
     const flipped = document.documentElement.classList.contains('dark');
+    expect(matchesTheme(flipped), 'theme icon did not follow theme change');
     click('[data-action="theme"]');
-    await wait(250);
+    await until(() => document.documentElement.classList.contains('dark') === initial, 3000, 'theme restoration');
+    expect(matchesTheme(initial), 'restored theme icon mismatch');
     return `dark=${flipped}`;
   });
   await step('nav-home', async () => {
@@ -248,6 +256,8 @@ export async function runHarnessIfGated(): Promise<void> {
     const p = position();
     expect(Math.abs(p - 4) < 0.6, `position ${p} not at sentence 4`);
     expect(state.reading === 4, `reading ${state.reading}`);
+    expect(document.querySelector('.sentence[data-sec="4"]')?.getAttribute('aria-current') === 'true', 'selected sentence lacks aria-current');
+    expect(document.querySelectorAll('.sentence[aria-current="true"]').length === 1, 'expected exactly one current sentence');
     return `position=${p.toFixed(2)}`;
   });
   await step('journey-play-mediasession', async () => {
