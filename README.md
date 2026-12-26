@@ -14,7 +14,7 @@ Free BYOK application. There is no PodLens hosted-AI subscription; your configur
 
 ## Install
 
-Download from [Releases](https://github.com/turlamai-labs/podlens/releases/latest):
+Download from the [product page](https://podlens.jrtx.site/), which serves installers through `dl.jrtx.site` ([GitHub Releases](https://github.com/turlamai-labs/podlens/releases/latest) is the fallback and carries the release notes):
 
 | Platform | Download | Updates |
 |---|---|---|

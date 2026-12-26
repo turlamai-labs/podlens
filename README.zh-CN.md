@@ -14,7 +14,7 @@
 
 ## 安装
 
-从 [Releases](https://github.com/turlamai-labs/podlens/releases/latest) 下载：
+从[产品页](https://podlens.jrtx.site/)下载——安装包经 `dl.jrtx.site` 中转，无法访问时回退到 [GitHub Releases](https://github.com/turlamai-labs/podlens/releases/latest)，发布说明也在那里：
 
 | 平台 | 下载 | 更新 |
 |---|---|---|
