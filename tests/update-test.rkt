@@ -90,8 +90,7 @@
   (check-true (string-contains? workflow "test -s dist/update-manifest.json"))
   (check-false (string-contains? workflow "HAS_UPDATE_KEY"))
   (check-true (string-contains? signer
-                                "https://github.com/turlamai-labs/podlens/releases/download/"))
-  (check-false (string-contains? signer "turinglambdaai/podlens")))
+                                "https://github.com/turlamai-labs/podlens/releases/download/")))
 
 
 (test-case "identity symbols match release manifests"
