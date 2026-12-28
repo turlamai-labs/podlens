@@ -23,7 +23,7 @@ env:
   # carrier is glaze (#63 slice 4 retired the three native host legs).
   RIVET_PIN: 0db8b76396f70dde6d0a9c7935a0bd91d8c066f3
   GLAZE_RIVET_PIN: 0db8b76396f70dde6d0a9c7935a0bd91d8c066f3
-  GLAZE_PIN: f23a4049621565b838e6183e83da9f7c526d1aba
+  GLAZE_PIN: f501c1ef0f41dcd4d1de696dab4d1cffb61603a8
 jobs:
   backend:
     name: Backend tests (${{ matrix.os }})
