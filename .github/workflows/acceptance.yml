@@ -60,7 +60,8 @@ jobs:
           done
       - uses: Bogdanp/setup-racket@v1.15
         with:
-          version: stable
+          version: ${{ runner.os == 'macOS' && '9.3' || 'stable' }}
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
           distribution: full
       # raco's HTTPS goes through Racket's OpenSSL, whose Windows
       # certificate-store loader crashes (X509*->C) on some runner images,
@@ -166,7 +167,8 @@ jobs:
           echo "GLAZE_PIN=$pin" >> "$GITHUB_ENV"
       - uses: Bogdanp/setup-racket@v1.15
         with:
-          version: stable
+          version: ${{ runner.os == 'macOS' && '9.3' || 'stable' }}
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
           distribution: full
       - name: Install pinned Glaze (catalog)
         run: raco pkg install --auto --no-docs "https://github.com/turlamai-labs/glaze.git#${GLAZE_PIN}"

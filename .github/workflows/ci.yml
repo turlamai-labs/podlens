@@ -40,7 +40,8 @@ jobs:
       - name: Install Racket (CS)
         uses: Bogdanp/setup-racket@v1.15
         with:
-          version: stable
+          version: ${{ runner.os == 'macOS' && '9.3' || 'stable' }}
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
           distribution: full
       - name: Export trusted Mozilla CA roots for Windows Racket
         if: runner.os == 'Windows'
@@ -114,7 +115,8 @@ jobs:
       - name: Install Racket (CS)
         uses: Bogdanp/setup-racket@v1.15
         with:
-          version: stable
+          version: ${{ runner.os == 'macOS' && '9.3' || 'stable' }}
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
           distribution: full
       # raco's HTTPS goes through Racket's OpenSSL, whose Windows
       # certificate-store loader crashes on some runner images; git's own
