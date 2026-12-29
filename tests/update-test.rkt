@@ -140,7 +140,7 @@
     (update-artifact (platform-symbol) (architecture-symbol)
                      "https://example.invalid/podlens-1.4.0-macos-arm64.zip"
                      "0000000000000000000000000000000000000000000000000000000000000000"
-                     123456789 'zip '() #f))
+                     123456789 'zip '() #f 'app))
   (define manifest
     (update-manifest app-identifier "1.4.0" 9 'stable
                      "2026-10-09T00:00:00Z" "0.0.0" #f #t 100
@@ -250,10 +250,10 @@
                       "2026-10-13T00:00:00Z" "0.0.0" #f #t 100
                       (list (update-artifact 'macos 'arm64
                                              "https://example.invalid/x.zip"
-                                             "00" 1 'zip '() #f)))
+                                             "00" 1 'zip '() #f 'app)))
      (update-artifact 'macos 'arm64
                       "https://example.invalid/x.zip"
-                      "00" 1 'zip '() #f)))
+                      "00" 1 'zip '() #f 'app)))
   (check-equal?
    (path->string (destination-path tmp candidate))
    (path->string
@@ -366,11 +366,11 @@
                            (list (update-artifact 'macos 'arm64 artifact-url
                                                   artifact-sha
                                                   (bytes-length artifact-payload)
-                                                  'zip '() #f)))
+                                                  'zip '() #f 'app)))
           (update-artifact 'macos 'arm64 artifact-url
                            artifact-sha
                            (bytes-length artifact-payload)
-                           'zip '() #f)))
+                           'zip '() #f 'app)))
         ;; Windows' default TLS trust source is the win32 ROOT store, which
         ;; ignores SSL_CERT_FILE; trust the test CA explicitly for the
         ;; download thread (threads inherit the parameterization).
@@ -398,11 +398,11 @@
                            (list (update-artifact 'macos 'arm64 artifact-url
                                                   (string-append artifact-sha "0000")
                                                   (bytes-length artifact-payload)
-                                                  'zip '() #f)))
+                                                  'zip '() #f 'app)))
           (update-artifact 'macos 'arm64 artifact-url
                            (string-append artifact-sha "0000")
                            (bytes-length artifact-payload)
-                           'zip '() #f)))
+                           'zip '() #f 'app)))
         ;; Windows' default TLS trust source is the win32 ROOT store, which
         ;; ignores SSL_CERT_FILE; trust the test CA explicitly for the
         ;; download thread (threads inherit the parameterization).
@@ -428,11 +428,11 @@
                            (list (update-artifact 'macos 'arm64 artifact-url
                                                   artifact-sha
                                                   (add1 (bytes-length artifact-payload))
-                                                  'zip '() #f)))
+                                                  'zip '() #f 'app)))
           (update-artifact 'macos 'arm64 artifact-url
                            artifact-sha
                            (add1 (bytes-length artifact-payload))
-                           'zip '() #f)))
+                           'zip '() #f 'app)))
         ;; Windows' default TLS trust source is the win32 ROOT store, which
         ;; ignores SSL_CERT_FILE; trust the test CA explicitly for the
         ;; download thread (threads inherit the parameterization).

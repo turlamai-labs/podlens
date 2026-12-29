@@ -13,8 +13,10 @@ name: Product Acceptance
 
 on:
   push:
+    paths-ignore: ["README.md", "README.zh-CN.md", "site/family.css", "site/family.js", "site/site-kit.version"]
     branches: [main]
   pull_request:
+    paths-ignore: ["README.md", "README.zh-CN.md", "site/family.css", "site/family.js", "site/site-kit.version"]
     branches: [main]
   workflow_dispatch:
 
@@ -44,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-vmpal, windows-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - name: Read the carrier pins from ci.yml (single source of truth)
@@ -57,25 +59,10 @@ jobs:
             echo "${key}=$pin" >> "$GITHUB_ENV"
           done
       - uses: Bogdanp/setup-racket@v1.15
-        if: runner.os != 'macOS'
         with:
-          version: stable
+          version: ${{ runner.os == 'macOS' && '9.3' || 'stable' }}
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
           distribution: full
-      - name: Use Racket on the shared macOS runner
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          # Racket is preinstalled in the VMPal macOS virtual machine.
-          version="stable"
-          case "$version" in stable|current) version=9.3 ;; esac
-          echo "$HOME/tools/racket-$version/bin" >> "$GITHUB_PATH"
-          if [ -d "$HOME/tools/cmake/CMake.app/Contents/bin" ]; then
-            echo "$HOME/tools/cmake/CMake.app/Contents/bin" >> "$GITHUB_PATH"
-          fi
-          # The system openssl is LibreSSL without Ed25519.
-          if [ -d "$HOME/tools/openssl/bin" ]; then
-            echo "$HOME/tools/openssl/bin" >> "$GITHUB_PATH"
-          fi
       # raco's HTTPS goes through Racket's OpenSSL, whose Windows
       # certificate-store loader crashes (X509*->C) on some runner images,
       # even for catalog dependency resolution of a local install. Use the
@@ -163,7 +150,7 @@ jobs:
           path: |
             .glaze/verify/*.png
             .glaze/acceptance/report.json
-          if-no-files-found: warn
+          if-no-files-found: error
 
   matrix:
     name: Cross-platform acceptance matrix
@@ -180,7 +167,8 @@ jobs:
           echo "GLAZE_PIN=$pin" >> "$GITHUB_ENV"
       - uses: Bogdanp/setup-racket@v1.15
         with:
-          version: stable
+          version: ${{ runner.os == 'macOS' && '9.3' || 'stable' }}
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
           distribution: full
       - name: Install pinned Glaze (catalog)
         run: raco pkg install --auto --no-docs "https://github.com/turlamai-labs/glaze.git#${GLAZE_PIN}"
@@ -200,4 +188,4 @@ jobs:
         with:
           name: podlens-acceptance-matrix
           path: .glaze/acceptance/matrix.json
-          if-no-files-found: warn
+          if-no-files-found: error

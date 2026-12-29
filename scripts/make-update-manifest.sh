@@ -6,7 +6,7 @@
 #   <tag>       release tag, e.g. v0.1.0 (must match the VERSION file)
 #   <dist-dir>  directory containing the release artifacts, i.e. the names
 #               the release pipeline produces:
-#                 podlens-<ver>-macos-arm64.zip   podlens-<ver>-macos-x64.zip
+#                 podlens-<ver>-macos-arm64.zip
 #                 podlens-<ver>-windows-x64.zip
 #                 podlens-<ver>-linux-x64.tar.gz
 #                 podlens-<ver>-linux-arm64.tar.gz
@@ -15,7 +15,7 @@
 #   <key-path>  Ed25519 private key PEM (default: $UPDATE_KEY_PATH, then
 #               ~/.podlens/update-signing-key.pem)
 #
-# The payload is assembled here (five portable artifacts, PodLens identity);
+# The payload is assembled here (four portable artifacts, PodLens identity);
 # schema validation and the schema-1 Ed25519 wrapper live in
 # `raco glaze manifest-sign`, which verifies with the same pure-Racket
 # ed25519 code installed clients run. Signing itself shells out to OpenSSL 3
@@ -99,7 +99,6 @@ dist, version, app_id, build, base_url, out = sys.argv[1:7]
 artifacts = []
 for platform, arch, installer, suffix in [
     ("macos", "arm64", "zip", "macos-arm64.zip"),
-    ("macos", "x64", "zip", "macos-x64.zip"),
     ("windows", "x64", "zip", "windows-x64.zip"),
     ("linux", "x64", "tar.gz", "linux-x64.tar.gz"),
     ("linux", "arm64", "tar.gz", "linux-arm64.tar.gz"),
@@ -142,4 +141,4 @@ raco glaze manifest-sign \
   --key-id podlens-2026-10 \
   --out "$DIST/update-manifest.json"
 
-echo "manifest: $DIST/update-manifest.json (5 artifacts, key-id podlens-2026-10)"
+echo "manifest: $DIST/update-manifest.json (4 artifacts, key-id podlens-2026-10)"
