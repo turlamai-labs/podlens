@@ -38,6 +38,7 @@
          ensure-audio!
          ensure-preview-audio!
          run-transcribe!
+         transcribe-audio
          run-translate!
          run-summarize!
          run-pipeline!
@@ -138,6 +139,44 @@
 
 ;; ---- ASR ---------------------------------------------------------------------
 
+;; Speech-to-text over one audio file with no library state — the step
+;; `transcribe` runs on a downloaded episode, also used by the CLI/MCP
+;; `transcribe-file` entry for audio the library does not know. Splits the
+;; file with ffmpeg when it exceeds the ASR limit and shifts each chunk's
+;; segments onto the file timeline.
+;; -> {language string, segments [{start end text}]}
+;; on-chunk-done is called as (i n) after chunk i of n has been transcribed.
+(define (transcribe-audio cfg audio-path-string
+                          #:on-chunk-done [on-chunk-done void])
+  (define chunks (chunk-audio! cfg audio-path-string))
+  (define n-chunks (max 1 (length chunks)))
+  (define-values (language all-segments final-offset)
+    (for/fold ([language #f]
+               [acc '()]
+               [offset 0])
+              ([chunk (in-list chunks)]
+               [i (in-naturals)])
+      (define result
+        (transcribe-file cfg chunk
+                         #:prompt "Podcast transcript. Use punctuation and real spelling for names."))
+      (define segs (hash-ref result 'segments '()))
+      (define shifted
+        (for/list ([s (in-list segs)])
+          (hasheq 'start (+ offset (hash-ref s 'start 0))
+                  'end (+ offset (hash-ref s 'end 0))
+                  'text (string-trim (hash-ref s 'text "")))))
+      (on-chunk-done i n-chunks)
+      ;; Next chunk's offset: advance by the last segment's end, or by the
+      ;; chunk window when the chunk came back silent (e.g. music) — a silent
+      ;; chunk still occupies its segment_time slot in the audio timeline.
+      (values (hash-ref result 'language language)
+              (append acc shifted)
+              (+ offset
+                 (if (null? segs)
+                     (hash-ref cfg 'asr-chunk-seconds 600)
+                     (inexact->exact (floor (hash-ref (last segs) 'end 0))))))))
+  (hasheq 'language (or language "") 'segments all-segments 'duration-sec final-offset))
+
 (define (run-transcribe! cfg episode on-progress)
   (define id (hash-ref episode 'id))
   (episode-set-status! id 'transcript-status "running")
@@ -171,35 +210,15 @@
                0))
          (on-progress (+ 5 pct) "downloading audio"))))
     (on-progress 35 "audio ready")
-    (define chunks (chunk-audio! cfg audio))
-    (define n-chunks (max 1 (length chunks)))
-    (define all-segments '())
-    (define language #f)
-    (for/fold ([offset 0]
-               [i 0])
-              ([chunk (in-list chunks)])
-      (define result
-        (transcribe-file cfg chunk
-                         #:prompt "Podcast transcript. Use punctuation and real spelling for names."))
-      (check-cancelled!)
-      (set! language (hash-ref result 'language language))
-      (define segs (hash-ref result 'segments '()))
-      (set! all-segments
-            (append all-segments
-                    (for/list ([s (in-list segs)])
-                      (hasheq 'start (+ offset (hash-ref s 'start 0))
-                              'end (+ offset (hash-ref s 'end 0))
-                              'text (string-trim (hash-ref s 'text ""))))))
-      (on-progress (+ 35 (quotient (* 55 (add1 i)) n-chunks)) "transcribing")
-      ;; Next chunk's offset: advance by the last segment's end, or by the
-      ;; chunk window when the chunk came back silent (e.g. music) — a silent
-      ;; chunk still occupies its segment_time slot in the audio timeline.
-      (values
-       (+ offset
-          (if (null? segs)
-              (hash-ref cfg 'asr-chunk-seconds 600)
-              (inexact->exact (floor (hash-ref (last segs) 'end 0)))))
-       (add1 i)))
+    (define result
+      (transcribe-audio
+       cfg audio
+       #:on-chunk-done
+       (lambda (i n)
+         (check-cancelled!)
+         (on-progress (+ 35 (quotient (* 55 (add1 i)) n)) "transcribing"))))
+    (define language (hash-ref result 'language))
+    (define all-segments (hash-ref result 'segments))
     (when (null? all-segments)
       (error 'run-transcribe! "no speech segments recognized"))
     (transcript-save! id

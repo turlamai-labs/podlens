@@ -15,13 +15,13 @@
 
 ## Current owner decision — 2026-11-18 quality-first
 
-This product is in **non-commercial development**. The prior 2026-10/11 product pricing, trial, paid-feature, Free/Pro and family Permit/Commerce rollout decisions are canceled. Do not introduce checkout, subscriptions, activation, commercial entitlement, paid update windows or a paywall. Do not change source-license terms or release signing and identity verification. Prioritize product correctness, reliable native experience, recovery, bilingual README and truthful website claims. The [current family portfolio](https://github.com/turlamai/turlamai.github.io/blob/master/PORTFOLIO.md) governs every slice.
+This product is in **non-commercial development**. The prior 2026-10/11 product pricing, trial, paid-feature, Free/Pro and family Permit/Commerce rollout decisions are canceled. Do not introduce checkout, subscriptions, activation, commercial entitlement, paid update windows or a paywall. Do not change source-license terms or release signing and identity verification. Prioritize product correctness, reliable native experience, recovery, bilingual README and truthful website claims. The [current family portfolio](https://github.com/turlamai-labs/turlamai.github.io/blob/master/PORTFOLIO.md) governs every slice.
 
 指引给 AI agent（及开发者）：如何理解、构建、改动 PodLens。
 
 ## 这是什么
 
-PodLens 是**原生窗口的播客应用**（Glaze 架构，#63 起）：解决「听不懂英文播客」——转写、逐句翻译、总结。一份 Racket 应用核心（`racket/`）经 `backend/main.rkt` 的类型化路由适配进 [Glaze](https://github.com/turlamai/glaze) 载体：三平台各自的第一方 WebView（WebView2 / WKWebView / WebKitGTK）承载**同一份共享 web UI**（`apps/desktop/` + `packages/core/`），窗口、托盘、菜单、媒体键等宿主能力由 glaze 提供。引擎与 CLI 仍共用同一份 Racket 核心：无参数启动 GUI；CLI 走源码方式 `racket racket/cli.rkt <command>`。
+PodLens 是**原生窗口的播客应用**（Glaze 架构，#63 起）：解决「听不懂英文播客」——转写、逐句翻译、总结。一份 Racket 应用核心（`racket/`）经 `backend/main.rkt` 的类型化路由适配进 [Glaze](https://github.com/turlamai-labs/glaze) 载体：三平台各自的第一方 WebView（WebView2 / WKWebView / WebKitGTK）承载**同一份共享 web UI**（`apps/desktop/` + `packages/core/`），窗口、托盘、菜单、媒体键等宿主能力由 glaze 提供。引擎与 CLI 仍共用同一份 Racket 核心：无参数启动 GUI；CLI 走源码方式 `racket racket/cli.rkt <command>`。
 
 | 平台 | 载体 | 验证状态 |
 |---|---|---|
@@ -64,6 +64,12 @@ raco glaze build --installer
 # CLI 冒烟（隔离数据目录）
 PODLENS_DATA_DIR=$(mktemp -d) racket racket/cli.rkt doctor
 
+# MCP 冒烟（stdio JSON-RPC；EOF 即退出）
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | racket racket/mcp.rkt
+
+# agent 操作表 → docs/AGENT-OPERATIONS.md（CI 检查漂移）
+racket racket/operations.rkt > docs/AGENT-OPERATIONS.md
+
 # 更新签名密钥（仅首次；私钥永不入库）
 scripts/update-keys.sh
 ```
@@ -73,6 +79,13 @@ scripts/update-keys.sh
 指定 verify 为验收 owner）；不得删除 journey、放宽断言、以 CLI 代替真窗操作或
 复用旧证据来让结果变绿。required suite 未执行、超时、失败或没有生成本次运行的
 新证据时，功能不能称为完成。
+
+## Agent 入口（CLI 与 MCP）
+
+- 不经界面的入口有两个，共用同一份 Racket 核心：一次性命令行 `racket racket/cli.rkt --json <command> …`（stdout 一个 JSON 对象，`ok` 在前；退出码 0 成功、1 失败、2 用法错误）和 stdio MCP 服务 `racket racket/mcp.rkt`（newline 分隔的 JSON-RPC 2.0；`initialize`、`tools/list`、`tools/call`、`ping`；长任务发 `notifications/progress`；stdin 关闭即退出 0）。
+- 操作表真源是 `racket/operations.rkt`，`docs/AGENT-OPERATIONS.md` 由它渲染，CI 检查漂移；新增/改名用例先改表，再改 CLI/MCP。契约测试在 `tests/agent-entry-test.rkt`（固定音频夹具 + 本地假 ASR 服务，输出确定）。
+- `transcribe-file <audio>` 是唯一不写库的流水线用例（给库外的音频做转写）；其余写库用例（订阅、下载、转写、翻译、总结）目前只开给 CLI，MCP 侧只开只读工具 + 转写文件 + 操作表，因为桌面实例与 CLI 之间还没有跨进程互斥锁。
+- BYOK 密钥来自同一份设置，`config` 输出一律打码；任何工具结果、错误信息都不得包含密钥，测试有断言。
 
 ## 契约（改任何行为前必读）
 
@@ -121,9 +134,9 @@ web UI 取本地音频不加引擎 RPC：宿主路由 `GET api/audio/:id` 按 `<
   `api/host/now-playing_os` 回读、Windows SMTC 探针不变），不宣称 web 桥
   直接等于 OS 集成。
 - 验收进程的合成点击播放依赖 glaze 的 env-gated hatch
-  （`GLAZE_ALLOW_PROGRAMMATIC_PLAYBACK=1`，turlamai/glaze#143/#144）；
+  （`GLAZE_ALLOW_PROGRAMMATIC_PLAYBACK=1`，turlamai-labs/glaze#143/#144）；
   **发布应用禁设该变量**，真实用户手势门槛不变。
-- 真窗截图上下翻转是 glaze 已知 capture artifact（turlamai/glaze#140），
+- 真窗截图上下翻转是 glaze 已知 capture artifact（turlamai-labs/glaze#140），
   不代表 UI 布局问题；目视验收以布局与文案为准。
 - Windows 125–200% 显示缩放截图矩阵仍未执行。
 - 0.7.5 起取消在 UI 侧立即生效：先清进度/落 cancelled，再 best-effort 调
@@ -142,7 +155,7 @@ web UI 取本地音频不加引擎 RPC：宿主路由 `GET api/audio/:id` 按 `<
 
 ## 组合定位（Portfolio placement）
 
-2026-11-18 起，以产品交付质量为目标，不推进收费版、试用、商业授权或结账。既有 LICENSE 和发行签名验证保持不变。当前权威是[产品组合策略](https://github.com/turlamai/turlamai.github.io/blob/master/PORTFOLIO.zh-CN.md)。
+2026-11-18 起，以产品交付质量为目标，不推进收费版、试用、商业授权或结账。既有 LICENSE 和发行签名验证保持不变。当前权威是[产品组合策略](https://github.com/turlamai-labs/turlamai.github.io/blob/master/PORTFOLIO.zh-CN.md)。
 
 ## 产品交付与下一步（2026-11-18）
 
@@ -150,7 +163,7 @@ web UI 取本地音频不加引擎 RPC：宿主路由 `GET api/audio/:id` 按 `<
 
 ## Documentation languages
 
-Public default documentation is English; maintain complete Chinese user paths in `*.zh-CN.md`, with reciprocal links. Update both languages when prices, quotas, installation, recovery, privacy or supported platforms change. API/protocol identifiers and commands remain unchanged; do not maintain a second normative protocol or implementation. Follow the [family language policy](https://github.com/turlamai/turlamai.github.io/blob/master/docs/DOCUMENTATION-LANGUAGES.md). Existing internal notes are not a claim that every document is bilingual.
+Public default documentation is English; maintain complete Chinese user paths in `*.zh-CN.md`, with reciprocal links. Update both languages when prices, quotas, installation, recovery, privacy or supported platforms change. API/protocol identifiers and commands remain unchanged; do not maintain a second normative protocol or implementation. Follow the [family language policy](https://github.com/turlamai-labs/turlamai.github.io/blob/master/docs/DOCUMENTATION-LANGUAGES.md). Existing internal notes are not a claim that every document is bilingual.
 
 ## Public product documentation
 

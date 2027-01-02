@@ -3,6 +3,25 @@
 All notable changes to PodLens are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning is SemVer.
 
+## Unreleased
+
+### Added
+
+- Agent entry points next to the window (#102): the operation table in
+  `racket/operations.rkt` (rendered to `docs/AGENT-OPERATIONS.md`, CI
+  rejects drift); CLI `transcribe-file <audio> [--output <json>]` for
+  audio the library does not know; stdio MCP server `racket racket/mcp.rkt`
+  (initialize, tools/list, tools/call, progress notifications, exit 0 on
+  EOF). Contract tests in `tests/agent-entry-test.rkt` use a fixed audio
+  fixture and a local fake ASR server and assert the API key never reaches
+  any output.
+
+### Removed
+
+- Dead `racket/core/version.rkt` (no requirers; update selection uses
+  `rivet/distribution`) and three unreferenced site screenshots
+  (#56).
+
 ## 0.1.0 - 2026-11-20
 
 Version line restarted at 0.1.0 with the glaze carrier rewrite (#63), per
@@ -14,7 +33,7 @@ deleted. The Racket engine and its data formats are unchanged; an existing
 
 - **Carrier**: the three native hosts (SwiftUI / WinUI 3 / GTK4) are
   replaced by one shared web UI running in each platform's system WebView
-  through [glaze](https://github.com/turlamai/glaze) (WKWebView / WebView2
+  through [glaze](https://github.com/turlamai-labs/glaze) (WKWebView / WebView2
   / WebKitGTK). Typed RPC over token-gated loopback HTTP; audio streamed
   over a Range-capable host route; HTML5 playback with MediaSession and
   per-platform OS Now Playing (Control Center / SMTC / MPRIS); tray and
@@ -782,7 +801,7 @@ deleted. The Racket engine and its data formats are unchanged; an existing
   labels now use `%g` and read 1×, 1.5×, 2.5×, 3×.
 - Update checks no longer rely on a drifted hardcoded version: the backend
   and CLI share one `app/version.rkt` mirroring `rivet.rktd` (the
-  deployment identity is not yet exposed by Rivet — turlamai/rivet#97).
+  deployment identity is not yet exposed by Rivet — turlamai-labs/rivet#97).
   Released 1.2.0 builds kept reporting "update available" against
   themselves through the backend RPC and CLI paths.
 - RFC 822 feed dates with numeric UTC offsets were read as wall-clock UTC:
@@ -800,8 +819,8 @@ deleted. The Racket engine and its data formats are unchanged; an existing
   the chunk window instead of collapsing subsequent timestamps; the
   multipart upload path closes its connection; the vendored pure-Racket
   SHA-256 was removed (digest utilities proposed upstream as
-  turlamai/rivet#99; the port-probing test workaround is
-  turlamai/rivet#98).
+  turlamai-labs/rivet#99; the port-probing test workaround is
+  turlamai-labs/rivet#98).
 
 ## 1.2.0 - 2026-09-30
 

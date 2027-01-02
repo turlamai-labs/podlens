@@ -8,7 +8,7 @@ explains the trust model.
 - Ed25519 update key pair: `scripts/update-keys.sh` (stored outside the repo)
 - GitHub secret `UPDATE_ED25519_PRIVATE_KEY` = the PEM contents:
   ```bash
-  gh secret set UPDATE_ED25519_PRIVATE_KEY < ~/.podlens/update-signing-key.pem -R turlamai/podlens
+  gh secret set UPDATE_ED25519_PRIVATE_KEY < ~/.podlens/update-signing-key.pem -R turlamai-labs/podlens
   ```
 - macOS production signing secrets (`DEVELOPER_ID_P12_B64`,
   `DEVELOPER_ID_P12_PASSWORD`, `ASC_KEY_ID`, `ASC_ISSUER_ID`,
@@ -61,7 +61,7 @@ git push origin v0.1.0
       and `SHA256SUMS` (20 lines: 16 distribution artifacts + 2 SBOMs +
       2 third-party notices)
 - [ ] `raco glaze verify-release-assets update-manifest.json <dir> <pubkey>
-      --base-url https://github.com/turlamai/podlens/releases/download/<tag>`
+      --base-url https://github.com/turlamai-labs/podlens/releases/download/<tag>`
       passes with the PUBLIC key only
 - [ ] Previous-version install reports "update available" on manual check
 - [ ] `appimage-upgrade-qualification.yml` dispatched on the new pair of
