@@ -92,8 +92,8 @@ A future paid edition must pass this gate **before** any UI claims it exists:
    hosts never implement their own signer, issuer or payment authority.
 4. Put the offer and authenticated payment evidence in the hosted Commerce
    service; no secrets in the client. Link central
-   [commerce#27](https://github.com/turlamai/commerce/issues/27) and
-   [permit#15](https://github.com/turlamai/permit/issues/15) in the design
+   [commerce#27](https://github.com/turlamai-labs/commerce/issues/27) and
+   [permit#15](https://github.com/turlamai-labs/permit/issues/15) in the design
    record.
 5. Prove the provider sandbox end-to-end before announcing sales.
 6. Test, on each shipped platform: valid, counterfeit, expired,
