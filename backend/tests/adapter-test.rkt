@@ -1,10 +1,9 @@
 #lang racket/base
 
 ;; Adapter contract test (#63): drive the glaze backend's JSON RPC
-;; surface headlessly — the same codec + in-process RVT1 transport the
-;; routes use, without a GUI. Runs on every machine (engine acceptance).
+;; surface headlessly through the production domain dispatcher, without a GUI. Runs on every machine (engine acceptance).
 ;;
-;; Isolation mirrors tests/backend-wire-test.rkt: a throwaway PodLens
+;; Isolation mirrors tests/domain-test.rkt: a throwaway PodLens
 ;; data home via PODLENS_DATA_DIR, so no test touches ~/.podlens or the
 ;; network. Only offline RPCs are exercised here; provider/network paths
 ;; stay in the engine's own suite (fake OpenAI server).
@@ -15,24 +14,22 @@
          racket/path
          racket/string
          json
-         "../rvt1.rkt"
          "../wire-codec.rkt"
          "../main.rkt"
-         (prefix-in engine: "../../racket/backend.rkt")
          "../../racket/core/i18n.rkt")
 
 (define root (make-temporary-file "podlens-adapter-~a" 'directory))
 (putenv "PODLENS_DATA_DIR" (path->string root))
 
-(set-rvt1-call! rvt1-call)
-(start-rvt1! engine:start/ports)
+(putenv "PODLENS_SECRET_BACKEND" "file")
+(start-engine!)
 
 (test-case
  "adapter contract surface (#63)"
 
 ;; The adapter surface must equal the schema surface (the python gate
 ;; checks the glaze route list; this checks the codec's runtime table).
-(check-equal? (length (rpc-names)) 35 "35 RPCs in rivet-schema.json")
+(check-equal? (length (rpc-names)) 35 "35 operations in domain-contract.json")
 
 ;; health: the engine's one-line status string.
 (define h (rpc/json "health" (hasheq)))
@@ -126,19 +123,13 @@
 (check-equal? (tr "en" 'tray-quit) "Quit PodLens")
 )
 
-;; The production carrier now calls the engine directly, not over RVT1.
-;; Exercise the same codec with both paths to catch DTO and scalar drift.
-(define wire-update-state (rpc/json "update-state" (hasheq)))
-(define wire-health (rpc/json "health" (hasheq)))
-(engine:start-direct! (lambda args (void)))
-(set-rvt1-call! engine:direct-call)
-(test-case "direct production transport preserves RPC contract"
-  (check-equal? (rpc/json "update-state" (hasheq)) wire-update-state)
-  (check-equal? (rpc/json "health" (hasheq)) wire-health)
-  (check-equal? (rpc/json "feed-list" (hasheq)) '())
-  (check-equal? (rpc/json "episode-recent" (hasheq)) '())
-  (check-equal? (rpc/json "open-releases" (hasheq)) 'null)
-  (check-exn exn:fail:glaze:bad-param?
-             (lambda () (rpc/json "settings-set" (hasheq 'key "no-such-key" 'value "x")))))
+;; Validate the complete update DTO and optional fields on the production path.
+(test-case "update state contract"
+  (define state (rpc/json "update-state" (hasheq)))
+  (check-equal? (sort (hash-keys state) symbol<?)
+                '(availableVersion downloadedPath message percent phase))
+  (check-equal? (hash-ref state 'percent) 0)
+  (check-equal? (hash-ref state 'message) 'null)
+  (check-equal? (hash-ref state 'availableVersion) 'null))
 
 (displayln "adapter contract test: all checks passed")

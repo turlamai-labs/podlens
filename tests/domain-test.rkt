@@ -2,67 +2,15 @@
 
 (require json rackunit racket/file racket/list racket/match racket/path
          racket/string racket/tcp
-         rivet/backend rivet/protocol)
+         (prefix-in domain: "../racket/domain.rkt"))
 
-(define scratch (make-temporary-file "podlens-wire-~a" 'directory))
+(define scratch (make-temporary-file "podlens-domain-~a" 'directory))
 (putenv "PODLENS_DATA_DIR" (path->string scratch))
 ;; Never touch a real OS vault in tests.
 (putenv "PODLENS_SECRET_BACKEND" "file")
-(define test-directory
-  (or (current-load-relative-directory) (current-directory)))
-(define backend-path
-  (simplify-path (build-path test-directory ".." "racket" "backend.rkt")))
-(void (dynamic-require backend-path #f))
-;; `start` normally owns this initialization before it hands file descriptors
-;; to serve-fds. The in-memory wire harness uses ports, so reproduce that
-;; lifecycle prefix inside the production module's namespace and then call
-;; `serve` below.
-(parameterize ([current-namespace (module->namespace backend-path)])
-  (eval
-   '(begin
-      (ensure-data-dir!)
-      (current-config (make-config-manager))
-      (current-jobs
-       (make-job-manager (lambda (_job-id _kind _pct _message) (void))))
-      (library-load!)
-      (state-set! version app-version))))
-
-(define-values (server-in client-out) (make-pipe))
-(define-values (client-in server-out) (make-pipe))
-(define server-thread (thread (lambda () (serve server-in server-out))))
-
-(define (read-frame/timeout label)
-  (define result (box #f))
-  (define failure (box #f))
-  (define reader
-    (thread
-     (lambda ()
-       (with-handlers ([exn:fail? (lambda (exception)
-                                    (set-box! failure exception))])
-         (set-box! result (read-frame client-in))))))
-  (unless (sync/timeout 30 reader)
-    (fail (format "timed out waiting for ~a" label)))
-  (when (unbox failure) (raise (unbox failure)))
-  (unbox result))
-
-(define next-id 0)
+(domain:start-direct! (lambda (_event) (void)))
 (define (call-rpc name . arguments)
-  (set! next-id (add1 next-id))
-  (define id next-id)
-  (write-frame (frame message:request id (encode-value (cons name arguments)))
-               client-out)
-  (flush-output client-out)
-  (let loop ()
-    (define response (read-frame/timeout name))
-    (match (frame-type response)
-      [(== message:event) (loop)]
-      [(== message:response)
-       (check-equal? (frame-id response) id)
-       (values (decode-value (frame-payload response)) #f)]
-      [(== message:error)
-       (check-equal? (frame-id response) id)
-       (values #f (decode-value (frame-payload response)))]
-      [_ (loop)])))
+  (apply domain:direct-call name arguments))
 
 ;; ---- fake feed server -------------------------------------------------------
 ;; Serves one RSS feed with two episodes and their audio, so feed-peek and
@@ -119,11 +67,6 @@
 (dynamic-wind
  void
  (lambda ()
-   (define hello (read-frame/timeout "RVT1 hello"))
-   (check-equal? (frame-type hello) message:hello)
-   (check-equal? (decode-value (frame-payload hello))
-                 (list "rivet" protocol-version))
-
    (define-values (health health-error) (call-rpc "health"))
    (check-false health-error)
    (check-true (regexp-match? #rx"^podlens [0-9]" health))
@@ -150,7 +93,7 @@
 
    ;; The credential never crosses the wire and never lands in config.json.
    (define-values (saved-key key-error)
-     (call-rpc "settings-set" "api-key" "sk-wire-secret"))
+     (call-rpc "settings-set" "api-key" "sk-domain-secret"))
    (check-false key-error)
    (check-equal? saved-key #t)
    (define-values (masked-rows masked-error) (call-rpc "settings-list"))
@@ -204,6 +147,5 @@
      (check-equal? feeds '()))
    )
  (lambda ()
-   (kill-thread server-thread)
    (when fake-listener (tcp-close fake-listener))
    (delete-directory/files scratch)))

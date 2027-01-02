@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Gate the glaze route surface against rivet-schema.json (#63).
+"""Gate the glaze route surface against backend/domain-contract.json (#63).
 
-rivet-schema.json is the single source of the RPC contract. The glaze
+backend/domain-contract.json is the single source of the RPC contract. The glaze
 adapter must expose every RPC 1:1 — same names, same argument order,
 camelCase DTO keys, matching scalar/optional types — and nothing else.
 Structured DTOs (records/lists) ride the transport's Value boundary;
@@ -25,31 +25,31 @@ def camel(name: str) -> str:
     return parts[0] + "".join(p[:1].upper() + p[1:] for p in parts[1:])
 
 
-def type_ok(rivet_t: dict, glaze_t: dict, where: str, errors: list) -> None:
-    """rivet type vs glaze transport type at the boundary."""
-    rk = rivet_t["kind"]
+def type_ok(domain_t: dict, glaze_t: dict, where: str, errors: list) -> None:
+    """domain type vs glaze transport type at the boundary."""
+    rk = domain_t["kind"]
     gk = glaze_t.get("kind")
-    if rk == "scalar" and rivet_t["name"] in ("String", "Int64", "Bool"):
-        if gk != "scalar" or glaze_t.get("name") != rivet_t["name"]:
-            errors.append(f"{where}: expected scalar {rivet_t['name']}, got {glaze_t}")
+    if rk == "scalar" and domain_t["name"] in ("String", "Int64", "Bool"):
+        if gk != "scalar" or glaze_t.get("name") != domain_t["name"]:
+            errors.append(f"{where}: expected scalar {domain_t['name']}, got {glaze_t}")
         return
     if rk == "optional":
         if gk != "optional":
             errors.append(f"{where}: expected optional, got {glaze_t}")
             return
-        type_ok(rivet_t["element"], glaze_t["element"], where + ".element", errors)
+        type_ok(domain_t["element"], glaze_t["element"], where + ".element", errors)
         return
     # record / list / Any / Void ride GValue (scalar Value) at the boundary.
     if gk != "scalar" or glaze_t.get("name") != "Value":
-        errors.append(f"{where}: expected Value boundary for {rivet_t}, got {glaze_t}")
+        errors.append(f"{where}: expected Value boundary for {domain_t}, got {glaze_t}")
 
 
 def main() -> int:
-    rivet = json.loads((ROOT / "rivet-schema.json").read_text(encoding="utf-8"))
+    domain = json.loads((ROOT / "backend/domain-contract.json").read_text(encoding="utf-8"))
     glaze = json.loads((ROOT / "glaze-schema.json").read_text(encoding="utf-8"))
     errors: list[str] = []
 
-    rpc_names = {r["name"] for r in rivet["rpcs"]}
+    rpc_names = {r["name"] for r in domain["rpcs"]}
     route_paths = {
         r["path"].lstrip("/")
         for r in glaze["routes"]
@@ -59,10 +59,10 @@ def main() -> int:
     for missing in sorted(expected_paths - route_paths):
         errors.append(f"missing glaze route: {missing}")
     for extra in sorted(route_paths - expected_paths):
-        errors.append(f"glaze route not in rivet-schema.json: {extra}")
+        errors.append(f"glaze route not in backend/domain-contract.json: {extra}")
 
     commands = {c["name"]: c for c in glaze["schema"]["commands"]}
-    for rpc in rivet["rpcs"]:
+    for rpc in domain["rpcs"]:
         name = rpc["name"]
         # binding name: api/rpc/<name> -> rpc<Name>; glaze camel-joins
         # hyphenated path segments (ai-test -> AiTest) and keeps underscores.
