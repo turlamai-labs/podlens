@@ -16,6 +16,12 @@ All notable changes to PodLens are documented here. Format follows
   fixture and a local fake ASR server and assert the API key never reaches
   any output.
 
+### Removed
+
+- Dead `racket/core/version.rkt` (no requirers; update selection uses
+  `rivet/distribution`) and three unreferenced site screenshots
+  (#56).
+
 ## 0.1.0 - 2026-11-20
 
 Version line restarted at 0.1.0 with the glaze carrier rewrite (#63), per
