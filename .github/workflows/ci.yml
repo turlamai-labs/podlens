@@ -169,6 +169,10 @@ jobs:
       - name: Schema compat gate (zero breaking)
         shell: bash
         run: raco glaze schema check --json
+      - name: Release version alignment
+        run: raco glaze check-release-version --carrier VERSION
+      - name: Updater trust-root test
+        run: raco test tests/update-test.rkt
       - name: Compile adapter
         shell: bash
         run: raco make backend/main.rkt
