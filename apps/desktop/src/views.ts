@@ -38,13 +38,13 @@ const paths: Record<string, string> = {
   book: '<path d="M12 5v15M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2z"/>',
   arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
   replay: '<path d="M4 9a8 8 0 1 1 0 6M4 3v6h6"/>',
-  moon: '<path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11z"/>',
+  moon: '<path d="M20 15.2A8.2 8.2 0 0 1 8.8 4a8.4 8.4 0 1 0 11.2 11.2Z"/>',
   search: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
   check: '<path d="m5 12 4 4L20 5"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   focus: '<path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/>',
   close: '<path d="m5 5 14 14M19 5 5 19"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
+  sun: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
 };
 
 export const icon = (name: string): string =>
@@ -170,7 +170,7 @@ export function transcript(): string {
   if (!ep) return detailHeader();
   const ready = ep.transcriptStatus === 'done';
   return `${detailHeader()}<div class="detail-tools">${detailTabs('transcript')}<div class="segmented" aria-label="${esc(t('readingMode'))}">${(['bilingual', 'translation', 'original'] as const).map((id) => `<button type="button" data-action="language" data-language="${id}" aria-pressed="${state.language === id}" class="${state.language === id ? 'active' : ''}">${esc(t(id === 'bilingual' ? 'modeBilingual' : id === 'translation' ? 'modeTranslation' : 'modeOriginal'))}</button>`).join('')}</div><div class="tool-end">${button(`${esc(t('followTranscript'))} ${esc(state.follow ? t('ui-on') : t('ui-off'))}`, 'follow', '', `aria-pressed="${state.follow}" title="${esc(t('followTranscriptHint'))}"`)}${button(esc(t('returnToCurrent')), 'current', 'text', `title="${esc(t('returnToCurrentHint'))}"`)}</div></div>
- ${ready ? `<div class="reading" data-language="${state.language}"><p class="reading-note">${esc(t('ui-reading-note'))} ${esc(t('transcriptSeekHint'))}</p>${state.transcript.map((row) => `<div class="sentence ${row.start === state.reading ? 'current' : ''}" role="button" tabindex="0" data-action="sentence" data-sec="${row.start}" aria-label="${esc(t('playbackPosition'))} ${time(row.start)} ${esc(row.translation || row.text)}"><span class="stamp">${time(row.start)}</span><div><div class="en" lang="en">${esc(row.text)}</div><div class="zh">${esc(row.translation)}</div></div></div>`).join('')}<div class="reading-footer"><span><kbd>Space</kbd> ${esc(t('keyboardSpaceHint'))}</span><span><kbd>Ctrl / ⌘ ← →</kbd> ${esc(t('ui-keyboard-seek'))}</span><span><kbd>F</kbd> ${esc(t('keyboardFocusHint'))}</span></div></div>` : `<div class="empty"><h2>${esc(t('ui-empty-transcript-title'))}</h2><p>${esc(t('ui-empty-transcript-body'))}</p>${button(esc(t('understandFlow')), 'generate', '', `data-id="${esc(ep.id)}"`)}</div>`}`;
+ ${ready ? `<div class="reading" data-language="${state.language}"><p class="reading-note">${esc(t('ui-reading-note'))} ${esc(t('transcriptSeekHint'))}</p>${state.transcript.map((row) => `<div class="sentence ${row.start === state.reading ? 'current' : ''}" role="button" tabindex="0" data-action="sentence" data-sec="${row.start}" aria-current="${row.start === state.reading}" aria-label="${esc(t('playbackPosition'))} ${time(row.start)} ${esc(row.translation || row.text)}"><span class="stamp">${time(row.start)}</span><div><div class="en" lang="en">${esc(row.text)}</div><div class="zh">${esc(row.translation)}</div></div></div>`).join('')}<div class="reading-footer"><span><kbd>Space</kbd> ${esc(t('keyboardSpaceHint'))}</span><span><kbd>Ctrl / ⌘ ← →</kbd> ${esc(t('ui-keyboard-seek'))}</span><span><kbd>F</kbd> ${esc(t('keyboardFocusHint'))}</span></div></div>` : `<div class="empty"><h2>${esc(t('ui-empty-transcript-title'))}</h2><p>${esc(t('ui-empty-transcript-body'))}</p>${button(esc(t('understandFlow')), 'generate', '', `data-id="${esc(ep.id)}"`)}</div>`}`;
 }
 
 export function summary(): string {
@@ -234,7 +234,7 @@ export function player(): string {
 }
 
 export function topbar(): string {
-  return `<header class="topbar"><button type="button" class="icon-btn mobile-menu" data-action="menu" aria-label="${esc(t('ui-nav-open'))}" aria-expanded="false">${icon('menu')}</button><span class="breadcrumb">${esc(t('librarySection'))} <span aria-hidden="true">/</span> ${esc(t(pageLabelKey[state.page]))}</span><span class="mode-label">${esc(t('appTagline'))}</span><button type="button" class="icon-btn" data-action="theme" aria-label="${esc(t('toggleAppearance'))}">${icon(state.dark ? 'sun' : 'moon')}</button></header>`;
+  return `<header class="topbar"><button type="button" class="icon-btn mobile-menu" data-action="menu" aria-label="${esc(t('ui-nav-open'))}" aria-expanded="false">${icon('menu')}</button><span class="breadcrumb">${esc(t('librarySection'))} <span aria-hidden="true">/</span> ${esc(t(pageLabelKey[state.page]))}</span><span class="mode-label">${esc(t('appTagline'))}</span><button type="button" class="icon-btn" data-action="theme" aria-label="${esc(t('toggleAppearance'))}">${icon(state.dark ? 'moon' : 'sun')}</button></header>`;
 }
 
 export function pageBody(): string {

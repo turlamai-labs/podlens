@@ -18,19 +18,8 @@
     gap: 9px;
 }
 .showcase-grid .showcase-main { grid-row: span 2; }
-.showcase-grid img {
-    width: 100%;
-    height: auto;
-    border-radius: var(--kit-radius-m);
-    border: 1px solid var(--kit-border);
-    background: var(--kit-bg-elevated);
-    box-shadow: var(--kit-shadow);
-}
-.showcase-grid figcaption {
-    font-size: 13px;
-    color: var(--kit-text-2);
-    line-height: 1.55;
-}
+.showcase-grid .kit-showcase-media { padding: 0; overflow: hidden; }
+
 @media (max-width: 900px) {
     .showcase-grid { grid-template-columns: 1fr; }
     .showcase-grid .showcase-main { grid-row: auto; }
@@ -53,7 +42,7 @@
 html[data-theme="dark"] .note a { color: var(--kit-accent); }
 .note a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---------- Download cards (macOS + Windows only, per product decision) ---------- */
+/* ---------- Download cards (macOS, Windows, Linux) ---------- */
 .dl-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));

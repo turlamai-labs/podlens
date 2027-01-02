@@ -7,7 +7,8 @@
          racket/file
          racket/string
          (file "../racket/core/config.rkt")
-         (file "../racket/core/paths.rkt"))
+         (file "../racket/core/paths.rkt")
+         (file "../racket/core/secrets.rkt"))
 
 (putenv "PODLENS_DATA_DIR" (path->string (make-temporary-file "podlens-test~a" 'directory)))
 ;; Never touch a real OS vault in tests.
@@ -94,3 +95,113 @@
   (define raw (file->string (config-path)))
   (check-false (string-contains? raw "api-key-ref"))
   (check-false (string-contains? raw "sk-remove-me")))
+
+(test-case "failed config commit preserves old key and cleans replacement"
+  (config-set! mgr 'api-key "synthetic-original")
+  (define original (file->bytes (config-path)))
+  (define before (directory-list (secrets-dir)))
+  ;; The atomic writer stages config.json.tmp; a directory at that path
+  ;; causes a deterministic failure on all platforms, even under admin.
+  (define blocker (string->path (string-append (path->string (config-path)) ".tmp")))
+  (dynamic-wind
+    (lambda () (make-directory blocker))
+    (lambda ()
+      (check-exn exn:fail? (lambda () (config-set! mgr 'api-key "synthetic-replacement")))
+      (check-equal? (file->bytes (config-path)) original)
+      (check-equal? (config-get mgr 'api-key) "synthetic-original")
+      (check-equal? (directory-list (secrets-dir)) before)
+      (check-exn exn:fail? (lambda () (config-set! mgr 'api-key "")))
+      (check-equal? (file->bytes (config-path)) original)
+      (check-equal? (config-get mgr 'api-key) "synthetic-original"))
+    (lambda () (delete-directory blocker)))
+  (config-set! mgr 'api-key "")
+  (check-false (config-api-configured? mgr)))
+
+(test-case "failed plaintext migration retains original config"
+  (define dir (make-temporary-file "podlens-rollback~a" 'directory))
+  (define old-data (getenv "PODLENS_DATA_DIR"))
+  (dynamic-wind
+    (lambda () (putenv "PODLENS_DATA_DIR" (path->string dir)))
+    (lambda ()
+      (define config-file (config-path))
+      (call-with-output-file config-file
+        (lambda (out) (write-json (hasheq 'api-key "synthetic-legacy") out)))
+      (define original (file->bytes config-file))
+      (make-directory (build-path dir "config.json.tmp"))
+      (check-exn exn:fail? (lambda () (make-config-manager)))
+      (check-equal? (file->bytes config-file) original)
+      (check-equal? (directory-list (secrets-dir)) '()))
+    (lambda ()
+      (putenv "PODLENS_DATA_DIR" old-data)
+      (delete-directory/files dir))))
+
+;; Exercise the real Windows vault only with disposable synthetic accounts.
+(when (eq? (system-type 'os) 'windows)
+  (test-case "Windows migrates legacy file to isolated native credentials"
+    (define dir (make-temporary-file "podlens-native~a" 'directory))
+    (define other (make-temporary-file "podlens-other~a" 'directory))
+    (define old-data (getenv "PODLENS_DATA_DIR"))
+    (define native-ref #f)
+    (dynamic-wind
+      (lambda () (putenv "PODLENS_DATA_DIR" (path->string dir)))
+      (lambda ()
+        (define legacy (make-config-manager))
+        (config-set! legacy 'api-key "synthetic-native-key")
+        (define old-ref (hash-ref (call-with-input-file (config-path) read-json) 'api-key-ref))
+        (parameterize ([secret-backend-override 'wincred])
+          (define migrated (make-config-manager))
+          (set! native-ref (hash-ref (call-with-input-file (config-path) read-json) 'api-key-ref))
+          (check-not-equal? native-ref old-ref)
+          (check-equal? (config-secret-backend migrated) 'wincred)
+          (check-equal? (config-get migrated 'api-key) "synthetic-native-key")
+          (check-false (secret-load old-ref 'file))
+          (dynamic-wind
+            (lambda () (putenv "PODLENS_DATA_DIR" (path->string other)))
+            (lambda () (check-false (secret-load native-ref 'wincred)))
+            (lambda () (putenv "PODLENS_DATA_DIR" (path->string dir))))
+          (config-set! migrated 'api-key "")
+          (check-false (secret-load native-ref 'wincred))
+          (check-false (config-api-configured? (make-config-manager)))))
+      (lambda ()
+        (putenv "PODLENS_DATA_DIR" (path->string dir))
+        (dynamic-wind
+          void
+          (lambda () (when native-ref (secret-delete! native-ref 'wincred)))
+          (lambda ()
+            (putenv "PODLENS_DATA_DIR" old-data)
+            (delete-directory/files dir)
+            (delete-directory/files other)))))))
+
+(when (eq? (system-type 'os) 'windows)
+  (test-case "Windows migrates real DPAPI ciphertext to native vault"
+    (define dir (make-temporary-file "podlens-dpapi~a" 'directory))
+    (define old-data (getenv "PODLENS_DATA_DIR"))
+    (define native-ref #f)
+    (dynamic-wind
+      (lambda () (putenv "PODLENS_DATA_DIR" (path->string dir)))
+      (lambda ()
+        (define old-ref (secret-ref))
+        (parameterize ([secret-backend-override 'dpapi])
+          (check-equal? (secret-store! old-ref "synthetic-dpapi-key") 'dpapi))
+        (define encrypted (build-path (secrets-dir) (string-append old-ref ".dpapi")))
+        (check-true (file-exists? encrypted))
+        (check-false (string-contains? (file->string encrypted) "synthetic-dpapi-key"))
+        (call-with-output-file (config-path)
+          (lambda (out)
+            (write-json (hasheq 'api-key-ref old-ref 'api-key-store "dpapi") out)))
+        (parameterize ([secret-backend-override 'wincred])
+          (define migrated (make-config-manager))
+          (set! native-ref (hash-ref (call-with-input-file (config-path) read-json) 'api-key-ref))
+          (check-not-equal? native-ref old-ref)
+          (check-equal? (config-secret-backend migrated) 'wincred)
+          (check-equal? (config-get migrated 'api-key) "synthetic-dpapi-key")
+          (check-false (file-exists? encrypted))
+          (config-set! migrated 'api-key "")
+          (check-false (secret-load native-ref 'wincred))))
+      (lambda ()
+        (dynamic-wind
+          void
+          (lambda () (when native-ref (secret-delete! native-ref 'wincred)))
+          (lambda ()
+            (putenv "PODLENS_DATA_DIR" old-data)
+            (delete-directory/files dir)))))))

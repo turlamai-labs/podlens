@@ -12,7 +12,7 @@ Free BYOK application. There is no PodLens hosted-AI subscription; your configur
 
 Desktop previews for macOS, Windows and Linux. Mobile/companion applications are not delivered; Linux language selection currently uses PODLENS_LANG.
 
-Use [official Releases](https://github.com/turlamai/podlens/releases), select an explicitly listed OS/architecture asset, read its release notes and check supplied checksums. An absent asset/platform is not a delivery promise. Preview builds may lack publisher signing or notarization; do not disable system-wide security protections to install them.
+Download from the [product page](https://podlens.jrtx.site/), which serves the files through `dl.jrtx.site`, or from [official Releases](https://github.com/turlamai-labs/podlens/releases) when that host is unreachable; select an explicitly listed OS/architecture asset, read its release notes and check supplied checksums. An absent asset/platform is not a delivery promise. Preview builds may lack publisher signing or notarization; do not disable system-wide security protections to install them.
 
 ## Your first successful session
 
@@ -27,7 +27,7 @@ Use [official Releases](https://github.com/turlamai/podlens/releases), select an
 
 Data normally lives in ~/.podlens: config.json, library.json, audio/ and transcripts/. Quit before backup.
 
-The API key is not written to config.json. On first launch after upgrading, a plaintext key from an earlier version is moved once into the operating-system vault (macOS Keychain, Windows DPAPI or Linux Secret Service); config.json then keeps only an opaque reference. If no vault is available, the key is stored under `secrets/` in a file readable only by your account and the app says so in Settings. A backup of config.json is therefore not a backup of the key: re-enter the key in Settings after restoring on another machine, or restore the vault entry through your OS. Do not copy `secrets/` into shared backups, and rotate a key that has been exposed.
+The API key is not written to config.json. On first launch after upgrading, a plaintext key from an earlier version is moved once into the operating-system vault (macOS Keychain, Windows Credential Manager or Linux Secret Service); config.json then keeps only an opaque reference. On Windows, existing DPAPI and file-backed credentials are migrated after verified native storage and a successful configuration write. Native vault failures are reported instead of writing a new plaintext fallback. A failed configuration write leaves the old reference intact; cleanup failures may leave an unreferenced old credential. On other platforms the existing owner-only file fallback remains available and is labeled in Settings. Windows vault entries are scoped to the data directory and current OS account. A backup of config.json is therefore not a backup of the key: re-enter the key in Settings after restoring on another machine, or restore the vault entry through your OS. Do not copy `secrets/` into shared backups, and rotate a key that has been exposed.
 
 ## Network, keys and privacy
 
@@ -43,7 +43,7 @@ Back up data and read the destination release notes first. An in-app update chec
 
 ## Get help
 
-Report problems in [GitHub Issues](https://github.com/turlamai/podlens/issues), in English or Chinese. Include the version, OS/architecture, installation channel, steps, expected result and actual result. Reproduce with synthetic input first; do not attach keys, credentials, databases, private source documents or complete logs. Public support has no guaranteed response time.
+Report problems in [GitHub Issues](https://github.com/turlamai-labs/podlens/issues), in English or Chinese. Include the version, OS/architecture, installation channel, steps, expected result and actual result. Reproduce with synthetic input first; do not attach keys, credentials, databases, private source documents or complete logs. Public support has no guaranteed response time.
 
 ## Further reading
 

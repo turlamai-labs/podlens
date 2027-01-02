@@ -2,7 +2,7 @@
 
 Podcasts, in your language. A cross-platform desktop podcast player that transcribes, translates and summarizes English episodes with your own LLM API key — for listeners who understand far more reading than hearing.
 
-[![CI](https://github.com/turlamai/podlens/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai/podlens/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/turlamai/podlens)](https://github.com/turlamai/podlens/releases/latest) ![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey) [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![CI](https://github.com/turlamai-labs/podlens/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai-labs/podlens/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/turlamai-labs/podlens)](https://github.com/turlamai-labs/podlens/releases/latest) ![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey) [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
 **English** · [中文](README.zh-CN.md)
 
@@ -14,7 +14,7 @@ Free BYOK application. There is no PodLens hosted-AI subscription; your configur
 
 ## Install
 
-Download from [Releases](https://github.com/turlamai/podlens/releases/latest):
+Download from the [product page](https://podlens.jrtx.site/), which serves installers through `dl.jrtx.site` ([GitHub Releases](https://github.com/turlamai-labs/podlens/releases/latest) is the fallback and carries the release notes):
 
 | Platform | Download | Updates |
 |---|---|---|
@@ -23,7 +23,7 @@ Download from [Releases](https://github.com/turlamai/podlens/releases/latest):
 | Linux x64 / arm64 | `podlens-<version>-linux-<arch>.AppImage`, `.deb` (ships the GStreamer plugin closure incl. `gst-libav` for m4a/mp3), `.rpm`, the portable `tar.gz` (`bin/` + `lib/` + `public/`, run `bin/podlens`), or a `podlens-<version>-linux-<arch>.flatpak` bundle (app id `site.jrtx.podlens`; install with `flatpak --user install` — sandboxed data dir, so it starts a fresh library) | tar.gz: in-app check + verified download, then extract the newer tarball over the app directory; deb/rpm: package manager; AppImage/Flatpak: replace the file / install the newer bundle |
 
 Every release carries a `SHA256SUMS` manifest and Sigstore build provenance
-(`gh attestation verify <file> -R turlamai/podlens`).
+(`gh attestation verify <file> -R turlamai-labs/podlens`).
 
 Updates arrive through an Ed25519-signed manifest
 ([docs/UPDATE.md](docs/UPDATE.md)); the app verifies signature, hash and
@@ -54,7 +54,7 @@ The transcripts, translations and summaries are cached on disk, so an episode is
 
 ## How it works
 
-PodLens is built on [glaze](https://github.com/turlamai/glaze): one shared Racket backend (feed parsing, library storage, the AI pipeline, the update client) serving one shared web UI inside each platform's own system WebView — WKWebView, WebView2, WebKitGTK. Not Electron: no bundled browser, no helper daemon.
+PodLens is built on [glaze](https://github.com/turlamai-labs/glaze): one shared Racket backend (feed parsing, library storage, the AI pipeline, the update client) serving one shared web UI inside each platform's own system WebView — WKWebView, WebView2, WebKitGTK. Not Electron: no bundled browser, no helper daemon.
 
 ```text
                  Racket application core
@@ -85,7 +85,7 @@ PodLens is built on [glaze](https://github.com/turlamai/glaze): one shared Racke
 - Discover panel: curated catalog of classic English shows plus full-directory search (iTunes Search API, no key needed, results carry Apple's authoritative feed URLs) — nothing is ever auto-subscribed
 - Try before you subscribe: a one-click audition on every Discover card peeks the feed, caches the newest episode's audio and plays it outside your library (`feed-peek` / `preview-audio`; CLI: `peek`, `preview`)
 - Bring-your-own-key: OpenAI, DeepSeek, Groq, SiliconFlow, Ollama, any OpenAI-compatible endpoint
-- **Credential hygiene**: the key lives in the OS vault (macOS Keychain / Windows DPAPI / Linux Secret Service) with an owner-only file fallback, never in config.json or CLI output; Settings can test the saved connection without billing tokens
+- **Credential hygiene**: the key lives in the OS vault (macOS Keychain / Windows Credential Manager / Linux Secret Service); Windows migrates legacy DPAPI and file credentials without a new plaintext fallback, never in config.json or CLI output; Settings can test the saved connection without billing tokens
 - Agent-friendly CLI over the same core (`add`, `episodes`, `pipeline`,
   `estimate`, `transcribe`, `translate`, `summarize`, `show`, `export`,
   `find`, `done`, `search`, `peek`, `preview`, `--json`, exit codes 0/1/2)
@@ -105,8 +105,8 @@ Open Settings and fill in:
 Add a podcast RSS URL, pick an episode, press **Understand** (一键听懂). Or from a terminal:
 
 ```bash
-git clone https://github.com/turlamai/podlens && cd podlens
-raco pkg install --auto --no-docs 'https://github.com/turlamai/glaze.git#<GLAZE_PIN from .github/workflows/ci.yml>'
+git clone https://github.com/turlamai-labs/podlens && cd podlens
+raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/glaze.git#<GLAZE_PIN from .github/workflows/ci.yml>'
 racket racket/cli.rkt add "https://feeds.example.com/show.xml"
 racket racket/cli.rkt episodes <feed-id>
 racket racket/cli.rkt transcribe <episode-id>
@@ -147,12 +147,25 @@ podlens/
 Prerequisites: [Racket CS](https://racket-lang.org/) (stable, full distribution) with the pinned glaze package installed, and Node.js for the web UI build. Linux additionally needs GTK3 + WebKitGTK 4.1 + GStreamer runtime packages (see `.github/workflows/acceptance.yml` for the exact list).
 
 ```bash
-raco pkg install --auto --no-docs 'https://github.com/turlamai/glaze.git#<GLAZE_PIN>'
+raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/glaze.git#<GLAZE_PIN>'
 npm --prefix apps/desktop ci && npm --prefix apps/desktop run build
 raco test tests/        # backend tests (no API key needed — fake server)
 racket verify.rkt       # real-window acceptance journeys on this platform
 raco glaze build --entry main.rkt --version "$(cat VERSION)"   # packaged tree in dist/
 ```
+
+## For scripts and agents
+
+Everything the window does is also reachable without it, through the same
+Racket core. `racket racket/cli.rkt --json <command> …` answers one JSON
+object (`ok` first; exit 0 ok / 1 failed / 2 usage error) and shares the
+`~/.podlens` library with the desktop app, so both can run side by side.
+`transcribe-file <audio>` transcribes any audio file without touching the
+library. `racket racket/mcp.rkt` is a stdio MCP server (JSON-RPC 2.0) with
+the read-only tools plus `podlens_transcribe_file`, progress notifications
+for long runs and a clean exit on stdin EOF. Your API key comes from the
+same settings and is always masked. The full table is in
+[docs/AGENT-OPERATIONS.md](docs/AGENT-OPERATIONS.md).
 
 ## Honest gaps
 

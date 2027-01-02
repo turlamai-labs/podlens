@@ -197,6 +197,25 @@
 
 ;; ≤0.5.x left the key in config.json. Move it once, then rewrite the file
 ;; without the plaintext; the ref and its backend are the only trace left.
+;; On a failed atomic configuration commit the old reference remains
+;; authoritative. Clean up the newly allocated reference without masking
+;; the original error. Never roll back after a successful commit.
+(define (commit-credential! mgr h ref value [expected-backend #f])
+  (define backend (secret-backend))
+  (with-handlers ([exn:fail?
+                   (lambda (e)
+                     (with-handlers ([exn:fail? void])
+                       (secret-delete! ref backend))
+                     (raise e))])
+    (set! backend (secret-store! ref value))
+    (unless (and (or (not expected-backend) (eq? backend expected-backend))
+                 (equal? (secret-load ref backend) value))
+      (error 'credential-store "Credential verification failed"))
+    (hash-remove! h 'api-key)
+    (hash-set! h 'api-key-ref ref)
+    (hash-set! h 'api-key-store (symbol->string backend))
+    (save-hash-unlocked! mgr h)))
+
 (define (migrate-legacy-secret! mgr)
   (with-lock
    (config-manager-sem mgr)
@@ -205,11 +224,18 @@
      (define legacy (string-trim (plaintext-key h)))
      (when (and (non-empty-string? legacy) (not (vault-ref h)))
        (define ref (secret-ref))
-       (define backend (secret-store! ref legacy))
-       (hash-remove! h 'api-key)
-       (hash-set! h 'api-key-ref ref)
-       (hash-set! h 'api-key-store (symbol->string backend))
-       (save-hash-unlocked! mgr h)))))
+       (commit-credential! mgr h ref legacy))
+     ;; Existing references remain authoritative until the new vault value
+     ;; has been verified and the configuration has been committed.
+     (define old-ref (vault-ref h))
+     (define old-backend (vault-backend h))
+     (when (and old-ref (eq? (secret-backend) 'wincred)
+                (memq old-backend '(dpapi file)))
+       (define value (secret-load old-ref old-backend))
+       (when (and value (non-empty-string? value))
+         (define new-ref (secret-ref))
+         (commit-credential! mgr h new-ref value 'wincred)
+         (secret-delete! old-ref old-backend))))))
 
 (define (set-api-key! mgr value)
   (define v (string-trim (validate 'api-key value)))
@@ -222,20 +248,17 @@
      (cond
        [(non-empty-string? v)
         (define ref (secret-ref))
-        (define backend (secret-store! ref v))
-        ;; Only drop the previous secret after the new one is safely stored.
+        (commit-credential! mgr h ref v)
         (when old-ref (secret-delete! old-ref old-backend))
-        (hash-remove! h 'api-key)
-        (hash-set! h 'api-key-ref ref)
-        (hash-set! h 'api-key-store (symbol->string backend))
-        (save-hash-unlocked! mgr h)
         secret-value-mask]
        [else
-        (when old-ref (secret-delete! old-ref old-backend))
+        ;; Commit removal of the active reference before deleting the secret.
+        ;; A failed configuration write must leave the previous key usable.
         (hash-remove! h 'api-key)
         (hash-remove! h 'api-key-ref)
         (hash-remove! h 'api-key-store)
         (save-hash-unlocked! mgr h)
+        (when old-ref (secret-delete! old-ref old-backend))
         ""]))))
 
 (define (config-secret-backend mgr)

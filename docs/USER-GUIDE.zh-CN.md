@@ -12,7 +12,7 @@
 
 提供 macOS、Windows、Linux 桌面预览；移动与伴随端尚未交付。Linux 当前通过 PODLENS_LANG 选择语言。
 
-从[官方 Releases](https://github.com/turlamai/podlens/releases)选择明确标注系统和架构的附件，阅读该版本说明并核对附带校验文件。未列出的附件或平台不视为已交付。预览构建可能没有系统发行者签名或公证；不要为安装而关闭系统安全保护。
+从[产品页](https://podlens.jrtx.site/)下载（文件经 `dl.jrtx.site` 中转），无法访问时改用[官方 Releases](https://github.com/turlamai-labs/podlens/releases)；选择明确标注系统和架构的附件，阅读该版本说明并核对附带校验文件。未列出的附件或平台不视为已交付。预览构建可能没有系统发行者签名或公证；不要为安装而关闭系统安全保护。
 
 ## 第一次使用
 
@@ -27,7 +27,7 @@
 
 数据默认在 ~/.podlens：config.json、library.json、audio/、transcripts/。退出后再备份。
 
-API key 不会写入 config.json。从旧版本升级后首次启动时，原先的明文密钥会被迁移到系统安全存储（macOS Keychain、Windows DPAPI 或 Linux Secret Service），config.json 只保留一个不透明引用。系统安全存储不可用时，密钥保存在 `secrets/` 下仅本人可读的文件中，设置页会明确提示。因此备份 config.json 不等于备份密钥：换机恢复后请在设置里重新输入，或通过系统安全存储恢复。不要把 `secrets/` 放进共享备份；密钥一旦泄露应尽快轮换。
+API key 不会写入 config.json。从旧版本升级后首次启动时，原先的明文密钥会被迁移到系统安全存储（macOS Keychain、Windows Credential Manager 或 Linux Secret Service），config.json 只保留一个不透明引用。Windows 在原生存储读回验证和配置写入成功后迁移历史 DPAPI 及文件凭据；原生存储失败时报告错误，不新建明文回退文件。配置写入失败时保留原引用；清理失败可能残留不再被引用的旧凭据。其他平台保留原有文件回退并在设置页标注。Windows 凭据按数据目录及当前系统账户隔离。因此备份 config.json 不等于备份密钥：换机恢复后请在设置里重新输入，或通过系统安全存储恢复。不要把 `secrets/` 放进共享备份；密钥一旦泄露应尽快轮换。
 
 ## 联网、密钥与隐私
 
@@ -43,7 +43,7 @@ RSS、目录搜索和音频下载会访问相应服务。转写会向选择的�
 
 ## 获得帮助
 
-在 [GitHub Issues](https://github.com/turlamai/podlens/issues) 反馈，中文或英文均可。提供版本、系统与架构、安装渠道、复现步骤、预期和实际结果。先用合成样本复现；不要附上密钥、授权文件、数据库、原始私密文档或完整日志。公开支持不承诺响应时限。
+在 [GitHub Issues](https://github.com/turlamai-labs/podlens/issues) 反馈，中文或英文均可。提供版本、系统与架构、安装渠道、复现步骤、预期和实际结果。先用合成样本复现；不要附上密钥、授权文件、数据库、原始私密文档或完整日志。公开支持不承诺响应时限。
 
 ## 深入阅读
 

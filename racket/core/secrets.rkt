@@ -16,7 +16,10 @@
 ;; the whole app (or a CLI command) down. The caller decides how to explain
 ;; an unavailable secret.
 
-(require racket/file
+(require (only-in keyring get-password set-password! delete-password!)
+         (only-in keyring/backend/wincred make-keyring)
+         racket/path
+         racket/file
          racket/port
          racket/string
          racket/system
@@ -51,16 +54,17 @@
 (define (platform-default-backend)
   (case (system-type 'os)
     [(macosx) (if (find-executable-path "security") 'keychain 'file)]
-    [(windows) (if (find-executable-path "powershell.exe") 'dpapi 'file)]
+    [(windows) 'wincred]
     [else (if (find-executable-path "secret-tool") 'secret-service 'file)]))
 
 (define (secret-backend-secure? backend)
-  (memq backend '(keychain dpapi secret-service)))
+  (memq backend '(keychain dpapi wincred secret-service)))
 
 (define (secret-backend-label backend)
   (case backend
     [(keychain) "macOS Keychain"]
     [(dpapi) "Windows DPAPI"]
+    [(wincred) "Windows Credential Manager"]
     [(secret-service) "Secret Service"]
     [else "a local 0600 file"]))
 
@@ -227,6 +231,31 @@
     (with-handlers ([exn:fail? void]) (delete-file path)))
   (void))
 
+;; ---- Windows Credential Manager -------------------------------------------
+(define (wincred-ring)
+  (make-keyring #:namespace
+                (string-append "podlens:"
+                               (path->string
+                                (normal-case-path
+                                 (simplify-path (path->complete-path (data-dir)) #f))))))
+
+(define (wincred-load ref)
+  (define value (get-password "PodLens" ref #:keyring (wincred-ring)))
+  (and value (bytes->string/utf-8 value)))
+
+(define (wincred-store! ref value)
+  (define ring (wincred-ring))
+  (define bytes (string->bytes/utf-8 value))
+  (set-password! "PodLens" ref bytes #:keyring ring)
+  (unless (equal? bytes (get-password "PodLens" ref #:keyring ring))
+    (error 'secret-store! "Credential read-back verification failed"))
+  #t)
+
+(define (wincred-delete! ref)
+  (delete-password! "PodLens" ref #:keyring (wincred-ring))
+  (when (wincred-load ref)
+    (error 'secret-delete! "Credential deletion verification failed")))
+
 ;; ---- Linux Secret Service --------------------------------------------------
 
 (define (secret-service-store! ref value)
@@ -267,6 +296,7 @@
     (case preferred
       [(keychain) (keychain-store! ref value)]
       [(dpapi) (dpapi-store! ref value)]
+      [(wincred) (wincred-store! ref value)]
       [(secret-service) (secret-service-store! ref value)]
       [else #f]))
   (if stored?
@@ -276,32 +306,39 @@
         'file)))
 
 (define (secret-load ref [backend #f])
-  (define candidates
-    (if backend
-        (list backend 'file)
-        (list (secret-backend) 'file)))
-  (for/first ([b (in-list candidates)]
-              #:when (memq b '(keychain dpapi secret-service file))
-              #:do [(define value
-                      (with-handlers ([exn:fail? (lambda (_) #f)])
-                        (case b
-                          [(keychain) (keychain-load ref)]
-                          [(dpapi) (dpapi-load ref)]
-                          [(secret-service) (secret-service-load ref)]
-                          [else (file-load ref)])))]
-              #:when (and value (non-empty-string? value)))
-    value))
+  (define selected (or backend (secret-backend)))
+  ;; Native failures are not missing values; do not consult a stale file.
+  (if (eq? selected 'wincred)
+      (wincred-load ref)
+      (for/first ([b (in-list (list selected 'file))]
+                  #:when (memq b '(keychain dpapi secret-service file))
+                  #:do [(define value
+                          (with-handlers ([exn:fail? (lambda (_) #f)])
+                            (case b
+                              [(keychain) (keychain-load ref)]
+                              [(dpapi) (dpapi-load ref)]
+                              [(secret-service) (secret-service-load ref)]
+                              [else (file-load ref)])))]
+                  #:when (and value (non-empty-string? value)))
+        value)))
 
 (define (secret-delete! ref [backend #f])
-  (with-handlers ([exn:fail? void])
-    (case (or backend (secret-backend))
-      [(keychain) (keychain-delete! ref)]
-      [(dpapi) (dpapi-delete! ref)]
-      [(secret-service) (secret-service-delete! ref)]
-      [else (void)]))
-  ;; A migration may have left a fallback file even when the preferred
-  ;; backend is a vault; remove both so "remove key" really removes it.
-  (file-delete! ref)
+  (define selected (or backend (secret-backend)))
+  (cond
+    [(eq? selected 'wincred)
+     ;; Remove stale fallback before deleting the authoritative credential.
+     ;; Propagate native failures so callers never report a false success.
+     (define fallback (secret-file-path ref "secret"))
+     (when (file-exists? fallback) (delete-file fallback))
+     (wincred-delete! ref)]
+    [else
+     (with-handlers ([exn:fail? void])
+       (case selected
+         [(keychain) (keychain-delete! ref)]
+         [(dpapi) (dpapi-delete! ref)]
+         [(secret-service) (secret-service-delete! ref)]
+         [else (void)]))
+     (file-delete! ref)])
   (void))
 
 ;; How many secret files exist — used by doctor/diagnostics without ever

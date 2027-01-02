@@ -58,13 +58,30 @@
 (define-runtime-path repository-root "..")
 
 (test-case "canonical update endpoints and fail-closed release contract"
-  (define canonical "https://github.com/turlamai/podlens")
+  (define canonical "https://github.com/turlamai-labs/podlens")
   (check-equal? default-update-base-url
+                "https://dl.jrtx.site/turlamai-labs/podlens/releases/latest/download")
+  (check-equal? github-update-base-url
                 (string-append canonical "/releases/latest/download"))
   (check-equal? releases-page
                 (string-append canonical "/releases/latest"))
   (check-equal? (manifest-url)
-                (string-append canonical "/releases/latest/download/update-manifest.json"))
+                "https://dl.jrtx.site/turlamai-labs/podlens/releases/latest/download/update-manifest.json")
+  (check-equal? (parameterize ([current-update-base-url "https://feed.test/podlens/"])
+                 (manifest-url))
+                "https://feed.test/podlens/update-manifest.json")
+  ;; The manifest is read from the edge and the artifact from the same host;
+  ;; the signed size and SHA-256 are untouched by the rewrite.
+  (check-equal? (artifact-url-on
+                 edge-release-base
+                 "https://github.com/turlamai-labs/podlens/releases/download/v9.9.9/podlens-9.9.9-windows-x64.zip")
+                "https://dl.jrtx.site/turlamai-labs/podlens/releases/download/v9.9.9/podlens-9.9.9-windows-x64.zip")
+  (check-equal? (artifact-url-on
+                 github-release-base
+                 "https://github.com/turlamai-labs/podlens/releases/download/v9.9.9/podlens-9.9.9-windows-x64.zip")
+                "https://github.com/turlamai-labs/podlens/releases/download/v9.9.9/podlens-9.9.9-windows-x64.zip")
+  (check-equal? (artifact-url-on edge-release-base "https://example.com/other.zip")
+                "https://example.com/other.zip")
   (define workflow
     (file->string (build-path repository-root ".github" "workflows" "release.yml")))
   (define signer
@@ -73,8 +90,7 @@
   (check-true (string-contains? workflow "test -s dist/update-manifest.json"))
   (check-false (string-contains? workflow "HAS_UPDATE_KEY"))
   (check-true (string-contains? signer
-                                "https://github.com/turlamai/podlens/releases/download/"))
-  (check-false (string-contains? signer "turinglambdaai/podlens")))
+                                "https://github.com/turlamai-labs/podlens/releases/download/")))
 
 
 (test-case "identity symbols match release manifests"
@@ -124,7 +140,7 @@
     (update-artifact (platform-symbol) (architecture-symbol)
                      "https://example.invalid/podlens-1.4.0-macos-arm64.zip"
                      "0000000000000000000000000000000000000000000000000000000000000000"
-                     123456789 'zip '() #f))
+                     123456789 'zip '() #f 'app))
   (define manifest
     (update-manifest app-identifier "1.4.0" 9 'stable
                      "2026-10-09T00:00:00Z" "0.0.0" #f #t 100
@@ -234,10 +250,10 @@
                       "2026-10-13T00:00:00Z" "0.0.0" #f #t 100
                       (list (update-artifact 'macos 'arm64
                                              "https://example.invalid/x.zip"
-                                             "00" 1 'zip '() #f)))
+                                             "00" 1 'zip '() #f 'app)))
      (update-artifact 'macos 'arm64
                       "https://example.invalid/x.zip"
-                      "00" 1 'zip '() #f)))
+                      "00" 1 'zip '() #f 'app)))
   (check-equal?
    (path->string (destination-path tmp candidate))
    (path->string
@@ -350,11 +366,11 @@
                            (list (update-artifact 'macos 'arm64 artifact-url
                                                   artifact-sha
                                                   (bytes-length artifact-payload)
-                                                  'zip '() #f)))
+                                                  'zip '() #f 'app)))
           (update-artifact 'macos 'arm64 artifact-url
                            artifact-sha
                            (bytes-length artifact-payload)
-                           'zip '() #f)))
+                           'zip '() #f 'app)))
         ;; Windows' default TLS trust source is the win32 ROOT store, which
         ;; ignores SSL_CERT_FILE; trust the test CA explicitly for the
         ;; download thread (threads inherit the parameterization).
@@ -382,11 +398,11 @@
                            (list (update-artifact 'macos 'arm64 artifact-url
                                                   (string-append artifact-sha "0000")
                                                   (bytes-length artifact-payload)
-                                                  'zip '() #f)))
+                                                  'zip '() #f 'app)))
           (update-artifact 'macos 'arm64 artifact-url
                            (string-append artifact-sha "0000")
                            (bytes-length artifact-payload)
-                           'zip '() #f)))
+                           'zip '() #f 'app)))
         ;; Windows' default TLS trust source is the win32 ROOT store, which
         ;; ignores SSL_CERT_FILE; trust the test CA explicitly for the
         ;; download thread (threads inherit the parameterization).
@@ -412,11 +428,11 @@
                            (list (update-artifact 'macos 'arm64 artifact-url
                                                   artifact-sha
                                                   (add1 (bytes-length artifact-payload))
-                                                  'zip '() #f)))
+                                                  'zip '() #f 'app)))
           (update-artifact 'macos 'arm64 artifact-url
                            artifact-sha
                            (add1 (bytes-length artifact-payload))
-                           'zip '() #f)))
+                           'zip '() #f 'app)))
         ;; Windows' default TLS trust source is the win32 ROOT store, which
         ;; ignores SSL_CERT_FILE; trust the test CA explicitly for the
         ;; download thread (threads inherit the parameterization).

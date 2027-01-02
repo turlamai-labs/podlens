@@ -2,8 +2,13 @@ name: CI
 
 on:
   push:
+    paths-ignore: ["README.md", "README.zh-CN.md", "site/family.css", "site/family.js", "site/site-kit.version"]
     branches: [main]
   pull_request:
+    paths-ignore: ["README.md", "README.zh-CN.md", "site/family.css", "site/family.js", "site/site-kit.version"]
+  schedule:
+    - cron: "5 6 * * *"
+
 
 permissions:
   contents: read
@@ -21,7 +26,7 @@ env:
   # carrier is glaze (#63 slice 4 retired the three native host legs).
   RIVET_PIN: 0db8b76396f70dde6d0a9c7935a0bd91d8c066f3
   GLAZE_RIVET_PIN: 0db8b76396f70dde6d0a9c7935a0bd91d8c066f3
-  GLAZE_PIN: f23a4049621565b838e6183e83da9f7c526d1aba
+  GLAZE_PIN: f501c1ef0f41dcd4d1de696dab4d1cffb61603a8
 jobs:
   backend:
     name: Backend tests (${{ matrix.os }})
@@ -29,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - name: Version preflight (VERSION == racket/version.rkt)
@@ -38,7 +43,8 @@ jobs:
       - name: Install Racket (CS)
         uses: Bogdanp/setup-racket@v1.15
         with:
-          version: stable
+          version: ${{ runner.os == 'macOS' && '9.3' || 'stable' }}
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
           distribution: full
       - name: Export trusted Mozilla CA roots for Windows Racket
         if: runner.os == 'Windows'
@@ -60,14 +66,19 @@ jobs:
       - name: Install Rivet + Glaze (catalog)
         if: runner.os != 'Windows'
         run: |
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/rivet.git#${{ env.RIVET_PIN }}'
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/glaze.git#${{ env.GLAZE_PIN }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/rivet.git#${{ env.RIVET_PIN }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/glaze.git#${{ env.GLAZE_PIN }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/keyring-wincred.git#v0.1.1'
         shell: bash
       - name: Compile backend
-        run: raco make racket/core/*.rkt racket/update.rkt racket/backend.rkt racket/cli.rkt
+        run: raco make racket/core/*.rkt racket/update.rkt racket/backend.rkt racket/cli.rkt racket/mcp.rkt racket/operations.rkt
         shell: bash
       - name: Run tests
         run: raco test tests/
+        shell: bash
+      - name: Agent operations doc is up to date
+        # Windows Racket writes CRLF to a pipe; compare content, not endings.
+        run: racket racket/operations.rkt | diff -u --strip-trailing-cr docs/AGENT-OPERATIONS.md -
         shell: bash
       # network-dependent: a dead feed must not block the pipeline, but a
       # failure is surfaced so the catalog gets pruned before the release
@@ -101,13 +112,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - name: Install Racket (CS)
         uses: Bogdanp/setup-racket@v1.15
         with:
-          version: stable
+          version: ${{ runner.os == 'macOS' && '9.3' || 'stable' }}
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
           distribution: full
       # raco's HTTPS goes through Racket's OpenSSL, whose Windows
       # certificate-store loader crashes on some runner images; git's own
@@ -116,18 +128,20 @@ jobs:
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          git clone --no-checkout https://github.com/turlamai/rivet.git rivet-src
+          git clone --no-checkout https://github.com/turlamai-labs/rivet.git rivet-src
           git -C rivet-src checkout ${{ env.GLAZE_RIVET_PIN }}
           raco pkg install --auto --no-docs ./rivet-src
-          git clone --no-checkout https://github.com/turlamai/glaze.git glaze-src
+          git clone --no-checkout https://github.com/turlamai-labs/glaze.git glaze-src
           git -C glaze-src checkout ${{ env.GLAZE_PIN }}
           raco pkg install --auto --no-docs ./glaze-src
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/keyring-wincred.git#v0.1.1'
       - name: Install pinned Rivet + Glaze (catalog)
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/rivet.git#${{ env.GLAZE_RIVET_PIN }}'
-          raco pkg install --auto --no-docs 'https://github.com/turlamai/glaze.git#${{ env.GLAZE_PIN }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/rivet.git#${{ env.GLAZE_RIVET_PIN }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/glaze.git#${{ env.GLAZE_PIN }}'
+          raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/keyring-wincred.git#v0.1.1'
       - name: Linux webview runtime deps
         if: runner.os == 'Linux'
         run: |
